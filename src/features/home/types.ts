@@ -1,17 +1,9 @@
-export type Cta = { label: string; href: string };
-export type Photo = { src: string; alt: string };
+import type { HomeContent } from "./schema";
 
-export type HomeContent = {
-  hero: { title: string; intro: string; primary: Cta; secondary: Cta };
-  /** The first photo is shown large, the second overlaps it. */
-  intro: { title: string; body: string; link: Cta; photos: Photo[] };
-  story: { title: string; steps: [StoryStep, StoryStep, StoryStep] };
-  studio: { title: string; body: string };
-  reasons: { title: string; items: { title: string; body: string }[]; photo: Photo | null };
-  certificate: { title: string; body: string; link: Cta; photo: Photo };
-  closing: { title: string; body: string; primary: Cta; secondary: Cta };
-};
-export type StoryStep = { title: string; body: string };
+export type { HomeContent } from "./schema";
+export type Cta = HomeContent["hero"]["primary"];
+export type Photo = { src: string; alt: string };
+export type StoryStep = HomeContent["story"]["steps"][number];
 
 export type CoursePreview = {
   slug: string;

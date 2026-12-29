@@ -15,5 +15,6 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: { command: `pnpm start --port ${port}`, port, reuseExistingServer: false },
+  // Prepares a separate database, then serves the production build.
+  webServer: { command: `tsx --conditions=react-server tests/support/e2e-server.ts ${port}`, port, reuseExistingServer: false },
 });

@@ -2,29 +2,15 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
+import { ButtonFace, buttonClasses, type ButtonTone } from "./button";
 
-type ButtonLinkProps = ComponentProps<typeof Link> & { tone?: "light" | "dark" };
+type ButtonLinkProps = ComponentProps<typeof Link> & { tone?: ButtonTone };
 
-/** Primary action. The slanted edge is the angle of the cut in the logo; it straightens on hover. */
+/** Primary action that leads to another page. */
 export function ButtonLink({ tone = "light", className, children, ...props }: ButtonLinkProps) {
   return (
-    <Link
-      {...props}
-      className={cn(
-        "group relative isolate inline-flex min-h-12 items-center py-3.5 pr-9 pl-7 font-semibold",
-        tone === "light" ? "text-espresso outline-white" : "text-white outline-espresso",
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-0 -z-10 transition-[clip-path,background-color] duration-300 ease-pour",
-          "[clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)]",
-          "group-hover:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] group-active:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)]",
-          tone === "light" ? "bg-white group-hover:bg-caramel-100" : "bg-espresso group-hover:bg-espresso-800",
-        )}
-      />
+    <Link {...props} className={cn(buttonClasses(tone), className)}>
+      <ButtonFace tone={tone} />
       {children}
     </Link>
   );

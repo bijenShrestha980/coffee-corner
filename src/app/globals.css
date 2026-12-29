@@ -24,6 +24,9 @@
   --color-caramel-300: #c5ac94;
   --color-caramel-200: #d9c5b4;
   --color-caramel-100: #ece1d6;
+  /* The only colours from outside the brand sheet. Use them for meaning, never decoration. */
+  --color-danger: #a3211b;
+  --color-success: #2f6b3a;
 
   --font-sans: var(--font-poppins), system-ui, sans-serif;
 

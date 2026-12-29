@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 
+import { env } from "@/env";
 import { getSiteSettings } from "@/server/content/site";
 
 import "./globals.css";
@@ -15,7 +16,7 @@ const poppins = Poppins({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(env.BETTER_AUTH_URL),
     title: { default: `${settings.name} | Barista school in Kathmandu`, template: `%s | ${settings.name}` },
     description: settings.description,
     openGraph: { siteName: settings.name, type: "website", locale: "en" },

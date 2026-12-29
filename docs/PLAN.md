@@ -1,6 +1,6 @@
 # Coffee Corner: plan
 
-Status: approved on 29 December 2026. Phases 1 and 2 are finished. Phase 3 is next.
+Status: approved on 29 December 2026. Phases 1 to 3 are finished. Phase 4 is next.
 
 The visual half of this proposal is [design/direction.html](design/direction.html). Open it in a browser.
 
@@ -114,7 +114,7 @@ page or form -> server action -> validate (Zod) -> authorise -> service -> datab
 
 The entities follow section 6 of the brief. These are the decisions that matter:
 
-- **Double booking.** Each appointment holds a numbered seat in its time slot. A partial unique index on `(starts_at, seat)` covers pending, confirmed and rescheduled appointments, so PostgreSQL itself rejects a clash. The slot capacity sets the number of seats.
+- **Double booking.** Each appointment holds a numbered seat. An exclusion constraint rejects two pending, confirmed or rescheduled appointments that share a seat and overlap in time, so PostgreSQL itself prevents a clash. This replaced the planned unique index, which would have missed overlaps between appointments of different lengths. The slot capacity sets the number of seats.
 - **Time zone.** Times are stored in UTC and shown in the school's time zone, `Asia/Kathmandu` (UTC+5:45), which is a setting.
 - **Scheduled posts.** A post is public when it is published and its date has passed. No scheduled job is needed.
 - **Page content.** Homepage and About sections are stored as JSON, each checked by its own schema. Staff can edit, reorder and hide sections, but cannot break the layout.
@@ -132,7 +132,15 @@ The entities follow section 6 of the brief. These are the decisions that matter:
 | Email, notification and SEO settings | yes | no | no |
 | Users, roles, activity log | yes | no | no |
 
-Permissions are stored in the database and checked on the server in every action and route. The last Super Admin cannot be removed or demoted.
+Permissions are stored in the database and checked on the server in every action and route. The last Super Admin cannot be removed or demoted. Nobody can change their own role, or give a role with more access than they have.
+
+**Sign-in protection**
+
+- Sessions last 7 days and are checked in the database on every request, so disabling an account works at once.
+- Sign-in is limited to 10 attempts per account in 15 minutes, and 10 per address in a minute. The account limit means someone could keep a known staff address locked by guessing on purpose. Resetting the password unlocks it.
+- Uploaded images are opened, checked and saved again as WebP. This removes GPS data and anything that is not a picture.
+- Push messages never contain personal details, because they appear on lock screens.
+- Public pages are built ahead of time, so their script policy has to allow inline scripts. Staff pages use the strict version.
 
 ## 7. Phases
 

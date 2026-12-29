@@ -11,24 +11,25 @@ import { Statistics } from "./sections/statistics";
 import { Stories } from "./sections/stories";
 import { Testimonials } from "./sections/testimonials";
 import { TrainingStory } from "./story/training-story";
-import type { HomeCollections, HomeContent } from "./types";
+import type { VisibleHomeContent } from "./schema";
+import type { HomeCollections } from "./types";
 
-export function HomePage({ content, collections }: { content: HomeContent; collections: HomeCollections }) {
+export function HomePage({ content, collections }: { content: VisibleHomeContent; collections: HomeCollections }) {
   return (
     <>
-      <Hero content={content.hero} />
-      <Intro content={content.intro} />
+      {content.hero && <Hero content={content.hero} />}
+      {content.intro && <Intro content={content.intro} />}
       <BeanBelt />
-      <TrainingStory content={content.story} />
-      <LatteStudio content={content.studio} />
+      {content.story && <TrainingStory content={content.story} />}
+      {content.studio && <LatteStudio content={content.studio} />}
       <Courses courses={collections.courses} />
-      <Reasons content={content.reasons} />
-      <Certificate content={content.certificate} />
+      {content.reasons && <Reasons content={content.reasons} />}
+      {content.certificate && <Certificate content={content.certificate} />}
       <Statistics items={collections.statistics} />
       <Testimonials items={collections.testimonials} />
       <Gallery photos={collections.gallery} />
       <Stories items={collections.stories} />
-      <Closing content={content.closing} />
+      {content.closing && <Closing content={content.closing} />}
     </>
   );
 }
