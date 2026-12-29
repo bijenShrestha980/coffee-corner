@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* Colours come from the Coffee Corner brand sheet. Tailwind's default palette is removed on purpose. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  /* Shadows only: one step darker than the brand espresso. */
+  --color-espresso-950: #2f110d;
+  --color-espresso: #431b16;
+  --color-espresso-800: #53302a;
+  --color-espresso-700: #65443d;
+  --color-espresso-600: #795851;
+  --color-espresso-500: #8f726b;
+  --color-espresso-400: #a78e87;
+  --color-espresso-300: #beada8;
+  --color-espresso-200: #dcd2cf;
+  --color-caramel: #845228;
+  --color-caramel-800: #90633a;
+  --color-caramel-700: #9e734d;
+  --color-caramel-600: #aa8464;
+  --color-caramel-500: #b9987b;
+  --color-caramel-300: #c5ac94;
+  --color-caramel-200: #d9c5b4;
+  --color-caramel-100: #ece1d6;
+
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+
+  --text-hero: clamp(2.9rem, 8.2vw, 7.75rem);
+  --text-hero--line-height: 0.94;
+  --text-hero--letter-spacing: -0.05em;
+  --text-display: clamp(2.3rem, 5.4vw, 5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.042em;
+  --text-title: clamp(1.5rem, 2.2vw, 2rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.025em;
+  --text-lead: clamp(1.1rem, 1.4vw, 1.3rem);
+  --text-lead--line-height: 1.6;
+
+  --ease-pour: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-[1.0625rem] leading-relaxed text-espresso antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    @apply bg-caramel text-white;
+  }
+}
+
+@utility gutter {
+  padding-inline: max(5vw, 1.25rem, env(safe-area-inset-left, 0px));
+}
+@utility section {
+  padding-block: clamp(4.5rem, 9.5vw, 9rem);
+}
+
+/* A photograph seen through the brand bean, with the cut left open. */
+@utility bean-window {
+  aspect-ratio: 220 / 347;
+  mask: url("/brand/bean-mask.svg") center / 100% 100% no-repeat;
+}
+
+/* The flowing lines printed on the Coffee Corner certificate. Colour comes from the text colour. */
+@utility contours {
+  background-color: currentColor;
+  mask: url("/brand/contours.svg") center / cover no-repeat;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: headline words rise out of their line, then milk fills the cut once. */
+  .rise-word > span {
+    animation: rise-word 0.9s var(--ease-pour) both;
+    animation-delay: calc(var(--i) * 70ms + 80ms);
+  }
+  .rise-soft {
+    animation: rise-soft 0.8s 0.55s ease-out both;
+  }
+  .pour {
+    animation: pour 1.9s 0.25s var(--ease-pour) both;
+  }
+
+  /* Scroll reveals run off the main thread. Browsers without support simply show the content. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal-heading {
+      animation: reveal-heading linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+    .belt {
+      animation: belt linear both;
+      animation-timeline: view();
+    }
+    .belt > * {
+      animation: roll linear both;
+      animation-timeline: view();
+    }
+    .parallax-strong {
+      animation: parallax-strong linear both;
+      animation-timeline: view();
+    }
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+  }
+
+  .menu-item {
+    animation: rise-soft 0.5s ease-out both;
+    animation-delay: calc(var(--i) * 45ms + 60ms);
+  }
+}
+
+@keyframes rise-word {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes rise-soft {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@keyframes reveal-heading {
+  from {
+    clip-path: inset(0 100% -0.2em 0);
+  }
+  to {
+    clip-path: inset(0 -0.2em -0.2em 0);
+  }
+}
+@keyframes belt {
+  to {
+    transform: translateX(-34%);
+  }
+}
+@keyframes roll {
+  to {
+    rotate: -320deg;
+  }
+}
+@keyframes parallax-strong {
+  from {
+    transform: translateY(26%);
+  }
+  to {
+    transform: translateY(-26%);
+  }
+}
+@keyframes parallax {
+  from {
+    transform: translateY(9%);
+  }
+  to {
+    transform: translateY(-9%);
+  }
+}
+
+/* Mobile menu, built on the native dialog element */
+.menu-dialog {
+  opacity: 0;
+  transition:
+    opacity 0.25s ease-out,
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+.menu-dialog[open] {
+  opacity: 1;
+}
+@starting-style {
+  .menu-dialog[open] {
+    opacity: 0;
+  }
+}
+
+/* Page transitions: the header stays put while the page cross-fades. */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

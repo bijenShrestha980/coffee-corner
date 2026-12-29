@@ -1,0 +1,177 @@
+# Coffee Corner: plan
+
+Status: approved on 29 December 2026. Phases 1 and 2 are finished. Phase 3 is next.
+
+The visual half of this proposal is [design/direction.html](design/direction.html). Open it in a browser.
+
+## 1. What the branding PDF gave us
+
+| Item | Finding |
+| --- | --- |
+| File | One page holding a single flattened image. It has no vector logo or live text. |
+| Colours | Roasted Caramel `#845228`, Espresso Brown `#431B16`, and an eight-step ramp of each |
+| Type | Logik in the logo, Poppins for everything else |
+| Logo idea | Two beans, each with a 3 cut out as negative space, reading "33" |
+| Lockups | Vertical, horizontal and icon, each in colour and reversed to white |
+| Business details | Chabahil, Kathmandu, Nepal; `33coffeecorner@gmail.com`; the slogan "Learn the craft of coffee." |
+| Skills named on the certificate | Espresso preparation, milk steaming, latte art |
+
+**Logo files.** Six SVGs are in `public/brand/`. They were redrawn from the PDF image and compared with it pixel by pixel. The differing area is 1.2% of the icon and 1.8% of the wordmark, all along the edges. The tagline is set in Poppins SemiBold and differs by 9.3%, because its letters are small and thin. Replace these with the designer's original AI or SVG file when it is available.
+
+**Not usable from the PDF.** The phone numbers are dummies (`97000000`, `98000000`). The barista photo on the poster is an illustration, not a picture of the school. The registration and PAN numbers on the certificate need confirming before they appear anywhere.
+
+## 2. Design direction
+
+**The idea.** The cut in the bean is the site's signature shape. In the hero, milk pours through it. Elsewhere it masks photographs, and it draws the path of the training story. Everything around it stays quiet.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `espresso` | `#431B16` | Full-width sections, body text on light |
+| `caramel` | `#845228` | Full-width sections, shapes, links on white |
+| `caramel-200` | `#d9c5b4` | Text and shapes on espresso |
+| `caramel-100` | `#ece1d6` | Second light ground |
+| `white` | `#ffffff` | Reading pages, primary button on dark |
+
+- Caramel on espresso has a contrast of 2.3:1, so it is never used for text.
+- Form errors and status badges need a red and a green. These are the only colours from outside the sheet, and they appear only where they carry meaning.
+- Poppins SemiBold with tight tracking sets headlines. Poppins Regular at 17px sets body text.
+- The admin uses the same tokens on white, with compact spacing and no decorative motion.
+
+**Motion.** The brief asks for many effects. They are ranked so that one leads:
+
+1. Hero: the 3D bean turns and the cut fills once.
+2. Training story: a scroll-driven sequence of espresso, milk and latte art.
+3. Supporting: heading reveals, image parallax, page transitions, menu, counters, hover states.
+
+With `prefers-reduced-motion`, 3D becomes a still image, smooth scrolling is off and content appears in place. 3D loads after the headline and is replaced by the still image on low-powered devices.
+
+**Added after the first review (29 December 2026).** The homepage felt bland, so it gained:
+
+- Loose 3D coffee beans that react to the pointer, and a large bean that can be dragged to spin. A button pauses the motion.
+- A latte art cup visitors can pour into. Rosetta and heart buttons give the same result without a pointer.
+- The mug, lanyard, apron and certificate from the brand sheet. On the certificate, the registration number is blurred and the dummy phone number is cropped out.
+- The flowing line pattern from the certificate as a background texture, and a row of logo beans that rolls with the scroll.
+
+**Skill used.** No skill named "Claude Design Skill" is installed. The official `frontend-design` skill was on this machine, and this direction follows it.
+
+## 3. Sitemap
+
+```
+Public                              Admin
+/                                   /admin                  overview
+/about                              /admin/inquiries        list, detail, CSV export
+/courses                            /admin/appointments     calendar, list, detail
+/courses/[slug]                     /admin/appointments/availability
+/gallery                            /admin/courses          courses, categories
+/blog        /blog/[slug]           /admin/instructors
+/news        /news/[slug]           /admin/testimonials
+/contact                            /admin/gallery
+/book                               /admin/blog             posts, categories, tags
+/privacy     /terms                 /admin/news
+                                    /admin/pages            home, about, legal, footer
+/login  /forgot-password            /admin/media
+/reset-password  /verify-email      /admin/users
+                                    /admin/settings
+                                    /admin/activity
+```
+
+There is no public sign-up. Staff accounts are created by a Super Admin.
+
+**Main journeys**
+
+- Prospective student: home, course, enquiry with the course already selected, acknowledgement email.
+- Visitor: book, choose type, choose an open slot, pending email, decision email.
+- Staff: notification, open the enquiry or appointment, act, visitor is emailed, action is logged.
+
+## 4. Architecture
+
+One Next.js application. A separate backend is not needed at this size.
+
+| Concern | Choice | Reason |
+| --- | --- | --- |
+| Framework | Next.js 16, React 19, strict TypeScript | Server-rendered pages and server actions in one codebase |
+| Styling | Tailwind CSS 4, selected shadcn/ui primitives | Primitives mostly for the admin; public components are custom |
+| Motion | Motion, Lenis, React Three Fiber | Motion covers scroll work, so GSAP is left out |
+| Data | PostgreSQL on Neon, Drizzle, `pg` driver | `pg` supports the transactions that booking needs |
+| Auth | Better Auth | Sessions, verification and reset are built in |
+| Editor | Tiptap, sanitised on save and again on render | |
+| Storage | Cloudflare R2 with signed uploads | File bytes are checked before a file can be used |
+| Email | `EmailProvider` interface with a Resend implementation | Provider can be swapped in one file |
+| Push | `PushProvider` interface with a OneSignal implementation | Same |
+| Bots and abuse | Turnstile, plus rate limits stored in PostgreSQL | Avoids adding Redis until traffic requires it |
+
+```
+page or form -> server action -> validate (Zod) -> authorise -> service -> database
+                                                                 |
+                                                                 +-> after commit: email, push
+```
+
+- Services in `src/server` hold the business rules. Components never query the database.
+- An enquiry is saved before any email is sent. If the email fails, the enquiry is kept, the failure is recorded, and staff can resend it.
+- Without Resend, R2 or OneSignal keys, local development writes email and files to a local folder, so every feature can be tested.
+
+## 5. Database
+
+The entities follow section 6 of the brief. These are the decisions that matter:
+
+- **Double booking.** Each appointment holds a numbered seat in its time slot. A partial unique index on `(starts_at, seat)` covers pending, confirmed and rescheduled appointments, so PostgreSQL itself rejects a clash. The slot capacity sets the number of seats.
+- **Time zone.** Times are stored in UTC and shown in the school's time zone, `Asia/Kathmandu` (UTC+5:45), which is a setting.
+- **Scheduled posts.** A post is public when it is published and its date has passed. No scheduled job is needed.
+- **Page content.** Homepage and About sections are stored as JSON, each checked by its own schema. Staff can edit, reorder and hide sections, but cannot break the layout.
+- **Soft delete.** Used for enquiries, appointments, courses, posts and news.
+- **Statistics and testimonials.** These start empty, and their sections stay hidden until real entries are added.
+
+## 6. Access control
+
+| Permission | Super Admin | Admin | Editor |
+| --- | :-: | :-: | :-: |
+| Blog, news, gallery, media | yes | yes | yes |
+| Courses, instructors, testimonials, pages | yes | yes | no |
+| Enquiries and appointments | yes | yes | no |
+| Contact details, hours, appointment settings | yes | yes | no |
+| Email, notification and SEO settings | yes | no | no |
+| Users, roles, activity log | yes | no | no |
+
+Permissions are stored in the database and checked on the server in every action and route. The last Super Admin cannot be removed or demoted.
+
+## 7. Phases
+
+Each phase ends with type checking, linting, tests, a production build and a browser check.
+
+| Phase | Result |
+| --- | --- |
+| 1. Planning | This document, the logo files and the design direction |
+| 2. Design | Working homepage, header, footer, motion and 3D on desktop and mobile |
+| 3. Backend | Database, sign-in, permissions, storage, email, push, rate limits |
+| 4. Public features | Courses, enquiries, booking, news, blog, gallery, About |
+| 5. Admin | Every management screen in the sitemap |
+| 6. Security and testing | Permission, upload, rate-limit and concurrent-booking tests; accessibility and SEO checks |
+| 7. Deployment | `DEPLOYMENT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `.env.example`, launch checklist |
+
+The original project brief is in [BRIEF.md](BRIEF.md).
+
+## 8. Hosting cost
+
+The site will be hosted on **Netlify**. Free limits checked on 29 December 2026.
+
+| Service | Free allowance | What to know |
+| --- | --- | --- |
+| Vercel | Hobby is for personal or non-commercial use only | A business site needs Pro, about $20 to $25 a month |
+| Netlify | 300 credits a month | The site pauses if credits run out. Netlify has said commercial projects are allowed; confirm in the current terms. |
+| Neon | 1 GB storage and 100 compute hours per project | Sleeps after 5 minutes idle, so the first visit can be slower |
+| Resend | 3,000 emails a month, 100 a day | Needs a domain you own. It cannot send from a Gmail address. |
+
+Sources: [Vercel terms](https://vercel.com/legal/terms), [Vercel pricing](https://vercel.com/pricing), [Netlify pricing](https://www.netlify.com/pricing/), [Netlify free plan](https://netlify.com/blog/introducing-netlify-free-plan), [Neon plans](https://neon.com/docs/introduction/plans), [Resend pricing](https://resend.com/pricing).
+
+## 9. Needed from Coffee Corner
+
+None of this blocks Phase 2.
+
+| Item | Needed by |
+| --- | --- |
+| Original logo file (AI, SVG or vector PDF) | Launch |
+| Photographs of the school, training and instructors | Phase 4 |
+| Course names, durations, levels and curriculum | Phase 4 |
+| Real phone number, opening hours and social media links | Phase 4 |
+| Domain name | Phase 7, for email and hosting |
+| Neon, Cloudflare, Resend and OneSignal accounts | Phase 7 |
