@@ -1,14 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { checkAccessibility, collectErrors, openAdmin } from "./staff-helpers";
+import { adminPages, checkAccessibility, collectErrors, openAdmin } from "./staff-helpers";
 
-const pages = [
-  ["", "appointments?view=calendar", "courses?view=trash", "testimonials/statistics", "blog/new", "news/new", "pages/about", "users/roles", "settings/footer", "settings/notifications"],
-  ["inquiries", "appointments/availability", "courses/categories", "gallery", "blog/categories", "news/categories", "pages/privacy", "settings/general", "settings/appointments", "activity"],
-  ["inquiries?view=archived", "courses", "instructors", "gallery/categories", "blog/tags", "pages", "media", "settings/contact", "settings/seo", "notifications"],
-  ["appointments", "courses/new", "testimonials", "blog", "news", "pages/home", "users", "settings/hours", "settings/email", "account"],
-];
-for (const [i, group] of pages.entries()) {
+for (const [i, group] of adminPages.entries()) {
   test(`every admin page is accessible, error-free and fits the screen, part ${i + 1}`, async ({ page }, { project }) => {
     test.setTimeout(120_000); // the accessibility scan needs over a second for each page
     const errors = collectErrors(page);
@@ -23,6 +17,14 @@ for (const [i, group] of pages.entries()) {
       // Phones zoom out when something sticks out, so the screen itself is the measure.
       const extra = (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width;
       if (extra > 0) problems.push(`${address} is ${extra}px too wide`);
+      if (project.name !== "desktop") continue;
+      const size = page.viewportSize()!;
+      for (const width of [768, 1024, 1280]) {
+        await page.setViewportSize({ width, height: size.height });
+        const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (extra > 0) problems.push(`${address} is ${extra}px too wide at ${width}px`);
+      }
+      await page.setViewportSize(size);
     }
     expect(problems).toEqual([]);
     expect(errors).toEqual([]);

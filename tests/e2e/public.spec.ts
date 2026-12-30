@@ -53,7 +53,7 @@ for (const [name, group] of [["first", pages.slice(1, 7)], ["second", pages.slic
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       problems.push(...violations.map((v) => `${address} ${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`));
       const size = page.viewportSize()!;
-      for (const width of [320, 820, size.width]) {
+      for (const width of [320, 820, 1024, 1280, size.width]) {
         await page.setViewportSize({ width, height: size.height });
         const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (extra > 0) problems.push(`${address} is ${extra}px too wide at ${width}px`);

@@ -6,6 +6,7 @@ import { type CSSProperties, useRef, useState } from "react";
 
 import { type CustomLogo, Logo } from "@/components/brand/logo";
 import { mainNavigation } from "@/lib/navigation";
+import { openDialog } from "@/lib/open-dialog";
 
 /** Full-screen menu. The native dialog provides the focus trap, Escape key and inert background. */
 export function MobileMenu({ logo }: { logo: CustomLogo | null }) {
@@ -13,7 +14,7 @@ export function MobileMenu({ logo }: { logo: CustomLogo | null }) {
   const [open, setOpen] = useState(false);
 
   const toggle = (next: boolean) => {
-    if (next) dialog.current?.showModal();
+    if (next) openDialog(dialog.current);
     else dialog.current?.close();
     if (next) announce(true);
   };

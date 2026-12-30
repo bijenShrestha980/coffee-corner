@@ -1,10 +1,11 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
+import { openDialog } from "@/lib/open-dialog";
 
 /**
  * Built on the native dialog element, which keeps the keyboard inside, closes on Escape and returns focus to
@@ -13,9 +14,10 @@ import { cn } from "@/lib/cn";
  */
 export function Dialog({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // A layout effect, because it is undone while the dialog is still on the page. Safari returns focus only then.
+  useLayoutEffect(() => {
     const dialog = box.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    openDialog(dialog);
     return () => dialog?.close();
   }, []);
   return createPortal(

@@ -14,7 +14,7 @@ import { logActivity } from "@/server/activity";
 import { sendEmail } from "@/server/email";
 import { getEmailBrand } from "@/server/email/brand";
 import { clearRateLimit, consumeRateLimit } from "@/server/rate-limit";
-import { maxPasswordLength, minPasswordLength } from "./password-rules";
+import { isTooCommon, maxPasswordLength, minPasswordLength } from "./password-rules";
 
 const day = 60 * 60 * 24;
 const accountRule = { max: 10, windowSeconds: 15 * 60 };
@@ -135,6 +135,12 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (context) => {
+      if (context.path === "/reset-password" || context.path === "/change-password") {
+        const { newPassword } = (context.body ?? {}) as { newPassword?: unknown };
+        if (typeof newPassword === "string" && newPassword.length >= minPasswordLength && isTooCommon(newPassword)) {
+          throw new APIError("BAD_REQUEST", { code: "PASSWORD_TOO_COMMON", message: "This password is easy to guess." });
+        }
+      }
       const email = emailIn(context.body);
       if (!email) return;
       if (context.path === "/sign-in/email") await limitByAccount("sign-in", email, accountRule);

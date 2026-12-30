@@ -5,6 +5,7 @@ import type { ExtractTablesWithRelations } from "drizzle-orm";
 import { Pool } from "pg";
 
 import { env } from "@/env";
+import { keepQueryValuesPrivate } from "./private-errors";
 import * as schema from "./schema";
 
 type Schema = typeof schema;
@@ -28,6 +29,7 @@ function createPool() {
   return pool;
 }
 
+keepQueryValuesPrivate();
 export const pool = (store.__coffeeCornerPool ??= createPool());
 export const db: Database = drizzle(pool, { schema, casing: "snake_case" });
 export { schema };

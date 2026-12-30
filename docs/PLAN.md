@@ -159,6 +159,10 @@ Permissions are stored in the database and checked on the server in every action
 
 - Sessions last 7 days and are checked in the database on every request, so disabling an account works at once.
 - Sign-in is limited to 10 attempts per account in 15 minutes, and 10 per address in a minute. The account limit means someone could keep a known staff address locked by guessing on purpose. Resetting the password unlocks it.
+- Passwords need 12 characters, and ones that are easy to guess ("Password12345") are refused.
+- Better Auth answers on about thirty addresses. Only the six this site uses are open, in `src/app/api/auth/[...all]/route.ts`. A new sign-in feature has to be added to that list.
+- Values are removed from database errors before anything can log them (`src/db/private-errors.ts`), so visitors' details do not end up in the hosting log.
+- `tests/integration/security.test.ts` calls every admin action as a stranger and as staff without the permission. It fails when a new action is missing from its list.
 - Uploaded images are opened, checked and saved again as WebP. This removes GPS data and anything that is not a picture.
 - Push messages never contain personal details, because they appear on lock screens.
 - Public pages are built ahead of time, so their script policy has to allow inline scripts. Staff pages use the strict version.
@@ -174,7 +178,7 @@ Each phase ends with type checking, linting, tests, a production build and a bro
 | 3. Backend | Database, sign-in, permissions, storage, email, push, rate limits |
 | 4. Public features | Courses, enquiries, booking, news, blog, gallery, About |
 | 5. Admin | Every management screen in the sitemap |
-| 6. Security and testing | Permission, upload, rate-limit and concurrent-booking tests; accessibility and SEO checks |
+| 6. Security and testing | Permission, upload, rate-limit and concurrent-booking tests; accessibility, speed and SEO checks; Chrome, Firefox and Safari's engine |
 | 7. Deployment | `DEPLOYMENT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `.env.example`, launch checklist |
 
 The original project brief is in [BRIEF.md](BRIEF.md).

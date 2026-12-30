@@ -63,6 +63,9 @@ test("a course is written, illustrated, published and taken down again", async (
   await visitor.close();
 
   await page.getByRole("button", { name: "Move to trash" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Keep it as it is" }).click();
+  await expect(page.getByRole("button", { name: "Move to trash" })).toBeFocused();
+  await page.getByRole("button", { name: "Move to trash" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Move to trash" }).click();
   await page.waitForURL("**/admin/courses");
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);

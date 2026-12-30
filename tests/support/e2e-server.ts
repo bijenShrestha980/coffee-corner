@@ -11,6 +11,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 import { databaseUrl, withServer } from "./connection";
+import { testDevices } from "./devices";
 
 const port = process.argv[2] ?? "3105";
 const database = "coffee_corner_e2e";
@@ -37,10 +38,11 @@ const db = drizzle(pool, { schema, casing: "snake_case" });
 await migrate(db, { migrationsFolder: "drizzle" });
 await seedEssentials(db);
 await addSampleContent();
-for (const device of ["desktop", "mobile"]) {
+for (const device of testDevices) {
   await inviteStaff("console", { name: `Owner ${device}`, email: `owner-${device}@example.com`, role: "super_admin" });
   await inviteStaff("console", { name: `Manager ${device}`, email: `manager-${device}@example.com`, role: "super_admin" });
   await inviteStaff("console", { name: `Editor ${device}`, email: `editor-${device}@example.com`, role: "editor" });
+  await inviteStaff("console", { name: `Writer ${device}`, email: `writer-${device}@example.com`, role: "editor" });
 }
 await pool.end();
 

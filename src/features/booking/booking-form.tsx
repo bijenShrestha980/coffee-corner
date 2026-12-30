@@ -101,7 +101,6 @@ export function BookingForm({ types, autoConfirm, turnstileKey }: { types: Booka
                         key={option.date}
                         type="button"
                         aria-pressed={option.date === day.date}
-                        aria-label={fullDay.format(moment)}
                         onClick={() => {
                           setDate(option.date);
                           setStartsAt(null);

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { type KeyboardEvent, Suspense, useRef, useState } from "react";
 
 import type { Filter } from "@/lib/filters";
+import { openDialog } from "@/lib/open-dialog";
 
 type Item = { id: string; src: string; alt: string; width: number; height: number; caption: string | null; category: { slug: string } | null };
 type GalleryGridProps = { photos: Item[]; filters: Filter[] };
@@ -52,7 +53,7 @@ function Wall({ photos }: { photos: Item[] }) {
 
   const open = (i: number) => {
     setIndex(i);
-    dialog.current?.showModal();
+    openDialog(dialog.current);
     window.dispatchEvent(new CustomEvent("site-menu", { detail: true })); // holds smooth scrolling still
   };
   const move = (step: number) => setIndex((current) => (current === null ? null : (current + step + photos.length) % photos.length));

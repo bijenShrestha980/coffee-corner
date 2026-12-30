@@ -2,7 +2,7 @@
 
 Website for Coffee Corner, a café and barista school in Chabahil, Kathmandu.
 
-**Status:** Phase 5 of 7 is finished. The public site and the admin work. A full security and test round (Phase 6) and deployment (Phase 7) come next.
+**Status:** Phase 6 of 7 is finished. The public site and the admin work and have had a security and test round. Deployment (Phase 7) comes next.
 
 ## Run it
 
@@ -38,6 +38,16 @@ During development no email leaves the computer. Emails, push messages and uploa
 | `pnpm db:generate` | Writes a migration after a change in `src/db/schema` |
 | `pnpm db:migrate` | Applies migrations and adds missing roles, permissions and page content |
 | `pnpm local:up` / `pnpm local:stop` | Starts / stops the local database |
+
+### Testing in Firefox and Safari's engine
+
+`pnpm test:e2e` uses Google Chrome, at desktop and phone size. The other browsers need a download first:
+
+```bash
+npx playwright install firefox webkit
+```
+
+Then set the environment variable `E2E_OTHER_BROWSERS` to `1` and run one at a time: `pnpm test:e2e --project=firefox`, `--project=safari` or `--project=iphone`. Safari's engine on a computer is close to a real iPhone, but not the same.
 
 ### The admin
 

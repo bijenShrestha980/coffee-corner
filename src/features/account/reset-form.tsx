@@ -11,6 +11,7 @@ import { commonMessage, loadPage, postAuth } from "./request";
 const messages: Record<string, string> = {
   INVALID_TOKEN: "This link has expired or was already used. Ask for a new one on the “Forgot password” page.",
   PASSWORD_TOO_SHORT: `Use at least ${minPasswordLength} characters.`,
+  PASSWORD_TOO_COMMON: "This password is easy to guess. Try a few unrelated words.",
   PASSWORD_TOO_LONG: `Use at most ${maxPasswordLength} characters.`,
 };
 

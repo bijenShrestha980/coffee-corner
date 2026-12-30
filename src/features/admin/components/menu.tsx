@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 
 import { type CustomLogo, Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
+import { openDialog } from "@/lib/open-dialog";
 
 type Groups = { label: string; items: { label: string; href: string }[] }[];
 
@@ -50,7 +51,7 @@ export function AdminMenu({ groups, logo }: { groups: Groups; logo: CustomLogo |
   useEffect(() => dialog.current?.close(), [pathname]);
   return (
     <div className="lg:hidden">
-      <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} className="-ml-2 grid size-12 cursor-pointer place-items-center">
+      <button type="button" aria-haspopup="dialog" onClick={() => openDialog(dialog.current)} className="-ml-2 grid size-12 cursor-pointer place-items-center">
         <Menu aria-hidden="true" className="size-6" />
         <span className="sr-only">Open menu</span>
       </button>

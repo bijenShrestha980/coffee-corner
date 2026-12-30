@@ -7,6 +7,23 @@ import { expect, type Page } from "@playwright/test";
 export const password = "seven quiet kettles";
 const emails = path.resolve("test-results", "e2e-data", "emails");
 
+/** Every page of the admin, in four groups that take about equally long. */
+export const adminPages = [
+  ["", "appointments?view=calendar", "courses?view=trash", "testimonials/statistics", "blog/new", "news/new", "pages/about", "users/roles", "settings/footer", "settings/notifications"],
+  ["inquiries", "appointments/availability", "courses/categories", "gallery", "blog/categories", "news/categories", "pages/privacy", "settings/general", "settings/appointments", "activity"],
+  ["inquiries?view=archived", "courses", "instructors", "gallery/categories", "blog/tags", "pages", "media", "settings/contact", "settings/seo", "notifications"],
+  ["appointments", "courses/new", "testimonials", "blog", "news", "pages/home", "users", "settings/hours", "settings/email", "account"],
+];
+
+type Email = { to: string; subject: string; text: string };
+
+export async function latestEmail(address: string, subject: RegExp): Promise<Email | undefined> {
+  const files = (await readdir(emails)).filter((file) => file.endsWith(".json")).sort();
+  const texts = await Promise.all(files.map((file) => readFile(path.join(emails, file), "utf8")));
+  // Another test's email may be half written. Callers ask again.
+  return texts.flatMap((text) => (text.endsWith("}") ? [JSON.parse(text) as Email] : [])).findLast((email) => email.to === address && subject.test(email.subject));
+}
+
 export async function inviteLink(address: string) {
   for (const file of await readdir(emails)) {
     if (!file.endsWith(".json")) continue;
