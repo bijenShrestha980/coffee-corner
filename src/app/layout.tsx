@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 
 import { env } from "@/env";
-import { getSiteSettings } from "@/server/content/site";
+import { shareTags } from "@/server/content/metadata";
+import { getSettings } from "@/server/settings";
 
 import "./globals.css";
 
@@ -14,13 +15,13 @@ const poppins = Poppins({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [general, seo] = await Promise.all([getSettings("general"), getSettings("seo")]);
   return {
     metadataBase: new URL(env.BETTER_AUTH_URL),
-    title: { default: `${settings.name} | Barista school in Kathmandu`, template: `%s | ${settings.name}` },
-    description: settings.description,
+    title: { default: seo.homeTitle ?? `${general.name} | Barista school in Kathmandu`, template: `%s | ${general.name}` },
+    description: seo.description ?? general.description,
     alternates: { canonical: "./" },
-    openGraph: { siteName: settings.name, type: "website", locale: "en" },
+    openGraph: await shareTags(),
     twitter: { card: "summary_large_image" },
   };
 }

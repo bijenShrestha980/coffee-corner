@@ -14,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <SmoothScroll />
-      <Header />
+      <Header name={settings.name} logo={settings.logo} />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>

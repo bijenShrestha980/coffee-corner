@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { contentSecurityPolicy, originOf, staffPaths } from "./src/security-headers";
+import { contentSecurityPolicy, originOf, pushWorkerPolicy, staffPaths } from "./src/security-headers";
 
 const secure = Boolean(process.env.BETTER_AUTH_URL?.startsWith("https://"));
 const mediaOrigin = originOf(process.env.MEDIA_URL);
@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      { source: "/push/:path*", headers: [{ key: "Content-Security-Policy", value: pushWorkerPolicy }] },
     ];
   },
 };

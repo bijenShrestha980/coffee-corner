@@ -39,6 +39,7 @@ await seedEssentials(db);
 await addSampleContent();
 for (const device of ["desktop", "mobile"]) {
   await inviteStaff("console", { name: `Owner ${device}`, email: `owner-${device}@example.com`, role: "super_admin" });
+  await inviteStaff("console", { name: `Manager ${device}`, email: `manager-${device}@example.com`, role: "super_admin" });
   await inviteStaff("console", { name: `Editor ${device}`, email: `editor-${device}@example.com`, role: "editor" });
 }
 await pool.end();

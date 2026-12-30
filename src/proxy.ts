@@ -18,6 +18,7 @@ export function proxy(request: NextRequest) {
     nonce,
     mediaOrigin: originOf(process.env.MEDIA_URL),
     uploadOrigin: originOf(process.env.R2_ENDPOINT),
+    push: Boolean(process.env.ONESIGNAL_APP_ID),
     development: process.env.NODE_ENV === "development",
     secure: Boolean(process.env.BETTER_AUTH_URL?.startsWith("https://")),
   });

@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
-
 import { PageHead } from "@/components/site/page-head";
 import { TextLink } from "@/components/ui/button-link";
 import { env } from "@/env";
 import { InquiryForm } from "@/features/contact/inquiry-form";
 import { LocationMap } from "@/features/contact/map";
 import { listCourseOptions } from "@/server/content/courses";
+import { pageMetadata } from "@/server/content/metadata";
 import { getSiteSettings } from "@/server/content/site";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Contact", description: "Ask Coffee Corner about courses, dates and visits. Chabahil, Kathmandu." };
+export const generateMetadata = () => pageMetadata("contact", { title: "Contact", description: "Ask Coffee Corner about courses, dates and visits. Chabahil, Kathmandu." });
 
 const link = "inline-block py-1 underline underline-offset-4 hover:decoration-2";
 

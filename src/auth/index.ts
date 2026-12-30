@@ -110,6 +110,7 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 60, max: 10 },
       "/request-password-reset": { window: 60, max: 5 },
       "/reset-password": { window: 60, max: 10 },
+      "/change-password": { window: 60, max: 5 },
     },
     customStorage: {
       async consume(key, rule) {
@@ -140,6 +141,10 @@ export const auth = betterAuth({
       if (context.path === "/request-password-reset") await limitByAccount("password-reset", email, resetRule);
     }),
     after: createAuthMiddleware(async (context) => {
+      if (context.path === "/change-password" && !(context.context.returned instanceof APIError)) {
+        const userId = context.context.session?.user.id;
+        if (userId) await logActivity({ actorId: userId, action: "auth.password_changed", entity: { type: "user", id: userId } });
+      }
       if (context.path !== "/sign-in/email") return;
       const email = emailIn(context.body);
       if (!email) return;

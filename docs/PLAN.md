@@ -1,6 +1,6 @@
 # Coffee Corner: plan
 
-Status: approved on 29 December 2026. Phases 1 to 4 are finished. Phase 5 is next.
+Status: approved on 29 December 2026. Phases 1 to 5 are finished. Phase 6 is next.
 
 The visual half of this proposal is [design/direction.html](design/direction.html). Open it in a browser.
 
@@ -123,12 +123,24 @@ The entities follow section 6 of the brief. These are the decisions that matter:
 
 **Public pages**
 
-- Pages are built ahead of time and refreshed at most every five minutes, which is also how scheduled posts appear. The booking page is always made fresh.
+- Pages are built ahead of time. They are rebuilt after every change in the admin, and at least every five minutes when visited, which is how scheduled posts appear. The booking page is always made fresh.
 - Unknown details (phone, hours, mission, history, facilities, course length and so on) are left out of the page until they are filled in.
 - Both forms are limited to 5 messages per address in 10 minutes. Cloudflare Turnstile can be added with two keys.
 - Confirmation emails to visitors never repeat their message, so the forms cannot be used to send adverts to other people.
 - A visitor can hold up to 3 upcoming appointments. Requests wait for staff approval unless automatic confirmation is turned on.
 - The Google map loads only after the visitor presses a button, so Google receives nothing before that.
+
+**Admin**
+
+- One engine in `src/server/admin/records.ts` creates, changes, orders and deletes every kind of content, so permission checks, the activity log and web addresses work the same everywhere. Forms are drawn from field lists in `src/features/admin/form/sets.ts`.
+- Every server action goes through `staffAction`, which checks the permission before anything else. The input is then validated again on the server.
+- Web addresses are made from the title and stay the same when the title changes, so shared links keep working.
+- Restored items come back as drafts. Nothing reappears on the site by surprise.
+- An image that is used somewhere cannot be deleted. The library names the places.
+- Changing an appointment emails the visitor, with an optional message from staff. Staff can choose times outside the bookable hours, but never a time that is taken.
+- An enquiry or appointment has to be archived before it can be deleted for good. Deleting removes the visitor's details, notes and email records. The activity log keeps only that it happened.
+- Spreadsheet exports cannot run formulas that a visitor typed, and each export is logged.
+- Staff turn on push notifications per device, on their account page. OneSignal's script loads only there.
 
 ## 6. Access control
 
@@ -141,7 +153,7 @@ The entities follow section 6 of the brief. These are the decisions that matter:
 | Email, notification and SEO settings | yes | no | no |
 | Users, roles, activity log | yes | no | no |
 
-Permissions are stored in the database and checked on the server in every action and route. The last Super Admin cannot be removed or demoted. Nobody can change their own role, or give a role with more access than they have.
+Permissions are stored in the database and checked on the server in every action and route. The last Super Admin cannot be removed or demoted. Nobody can change their own role, give a role with more access than they have, or change an account that has more access than theirs. This table is the starting point: a Super Admin can change what Admins and Editors may do.
 
 **Sign-in protection**
 

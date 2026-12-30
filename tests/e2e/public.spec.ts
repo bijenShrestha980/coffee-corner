@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 
 const pages = [
   "/",
@@ -73,7 +73,8 @@ test("every link inside the site leads somewhere", async ({ request }) => {
   // Ten fixed pages, three courses, three articles and two news items.
   expect(links.size).toBeGreaterThanOrEqual(18);
   const broken = [];
-  for (const link of links) if ((await request.get(link)).status() !== 200) broken.push(link);
+  // The admin tests publish and remove these while this runs.
+  for (const link of links) if (!link.startsWith("/courses/milk-") && (await request.get(link)).status() !== 200) broken.push(link);
   expect(broken).toEqual([]);
 });
 
@@ -117,6 +118,30 @@ test("a visitor asks about a course", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Send enquiry" }).click();
   await expect(page.getByRole("heading", { name: "Thank you, we have your enquiry" })).toBeVisible();
   await expect.poll(() => emailsTo(address)).toEqual(["We have your enquiry"]);
+});
+
+test("shared links carry a title, a text and a picture", async ({ request }) => {
+  for (const [address, title] of [["/", /Coffee Corner \| Barista school in Kathmandu/], ["/news", /News/], ["/courses/barista-training-program", /Barista Training Program/]] as const) {
+    const html = await (await request.get(address)).text();
+    const tag = (name: string) => html.match(new RegExp(`<meta property="og:${name}" content="([^"]+)"`))?.[1];
+    expect(tag("title"), address).toMatch(title);
+    expect(tag("description"), address).toBeTruthy();
+    expect(tag("site_name"), address).toBe("Coffee Corner");
+    expect((await request.get(new URL(tag("image")!).pathname)).headers()["content-type"], address).toMatch(/^image\//);
+  }
+});
+
+test("text typed before the scripts have loaded is kept", async ({ page }) => {
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/contact?course=barista-training-program", { waitUntil: "commit" });
+  await page.getByLabel("Full name").fill("Early Example");
+  await page.getByLabel("Subject").fill("My own subject");
+  await expect(page.getByLabel("Course")).toHaveValue(/.{36}/, { timeout: 15_000 }); // the scripts have run
+  await expect(page.getByLabel("Full name")).toHaveValue("Early Example");
+  await expect(page.getByLabel("Subject")).toHaveValue("My own subject");
 });
 
 test("a visitor requests an appointment, and the time is then taken", async ({ page }, { project }) => {
@@ -178,4 +203,26 @@ test("the map loads only when asked for", async ({ page }) => {
   await expect(page.locator("iframe")).toHaveCount(0);
   await page.getByRole("button", { name: "Show the map" }).click();
   await expect(page.locator("iframe")).toHaveAttribute("src", /google\.com\/maps/);
+});
+
+test("a lost connection keeps what the visitor typed, and it can be sent again", async ({ page }, { project }) => {
+  // Its own visitor address, because one address may only send five forms in ten minutes.
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": project.name === "desktop" ? "192.0.2.1" : "192.0.2.2" });
+  await page.goto("/contact");
+  await page.getByLabel("Full name").fill("Ram Example");
+  await page.getByLabel("Email").fill(`lost-${project.name}@example.com`);
+  await page.getByLabel("Subject").fill("Weekend dates");
+  await page.getByLabel("Message").fill("Do you teach at weekends?");
+  await page.getByRole("checkbox").check();
+  const offline = (route: Route) => (route.request().method() === "POST" ? route.abort("connectionreset") : route.fallback());
+  await page.route("**/contact", offline);
+  const send = page.locator("main form").getByRole("button");
+  await send.click();
+  await expect(page.getByText("The connection was lost")).toBeFocused();
+  await expect(page.getByLabel("Message")).toHaveValue("Do you teach at weekends?");
+  await expect(page.getByRole("checkbox")).toBeChecked();
+  await page.unroute("**/contact", offline);
+  await send.click();
+  await expect(page.getByText("The connection was lost")).toHaveCount(0);
+  await expect(page.locator("main form")).toHaveCount(0);
 });

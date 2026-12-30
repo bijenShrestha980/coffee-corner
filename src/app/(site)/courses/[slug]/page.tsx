@@ -11,6 +11,7 @@ import { ButtonLink, TextLink } from "@/components/ui/button-link";
 import { env } from "@/env";
 import { levelLabels } from "@/features/courses/labels";
 import { getCourse, listCourseOptions } from "@/server/content/courses";
+import { shareTags } from "@/server/content/metadata";
 import { getSiteSettings } from "@/server/content/site";
 
 export const revalidate = 300;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
   if (!course) return { title: "Page not found" };
   const title = course.seoTitle ?? course.title;
   const description = course.seoDescription ?? course.summary;
-  return { title, description, openGraph: { title, description, ...(course.cover && { images: [course.cover.src] }) } };
+  return { title, description, openGraph: await shareTags({ title, description, image: course.cover?.src }) };
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {

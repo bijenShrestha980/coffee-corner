@@ -6,7 +6,7 @@ import { loadStaff, requirePermission } from "@/auth/staff";
 import { db } from "@/db";
 import { rolePermissions, sessions, userRoles, users } from "@/db/schema";
 import { seedEssentials } from "@/db/seed";
-import { changeStaffRole, inviteStaff, setStaffDisabled } from "@/server/staff";
+import { changeStaffRole, inviteStaff, listRoleGrants, listStaff, resendInvitation, setRolePermissions, setStaffDisabled } from "@/server/staff";
 import { createStaff } from "../support/staff";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -91,5 +91,35 @@ describe("managing staff", () => {
   test("an address can only be invited once", async () => {
     await inviteStaff("console", { name: "One", email: "same@example.com", role: "editor" });
     await expect(inviteStaff("console", { name: "Two", email: "SAME@example.com", role: "admin" })).rejects.toMatchObject({ code: "conflict" });
+  });
+
+  test("cannot reach upwards: a manager of staff leaves Super Admins alone", async () => {
+    const [owner, admin] = await Promise.all([createStaff("super_admin"), createStaff("admin")]);
+    const manager = { ...admin, permissions: new Set([...admin.permissions, "users.manage"]) };
+    await expect(changeStaffRole(manager, owner.id, "editor")).rejects.toMatchObject({ code: "forbidden" });
+    await expect(setStaffDisabled(manager, owner.id, true)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(setRolePermissions(manager, "admin", [])).rejects.toMatchObject({ code: "forbidden" }); // own role
+    await expect(setRolePermissions(manager, "editor", ["system.manage"])).rejects.toMatchObject({ code: "forbidden" }); // more than they have
+  });
+
+  test("changing what a role may do applies to everyone who has it", async () => {
+    const [owner, editor] = await Promise.all([createStaff("super_admin"), createStaff("editor")]);
+    const before = (await listRoleGrants()).editor as Parameters<typeof setRolePermissions>[2];
+    await setRolePermissions(owner, "editor", ["blog.manage", "courses.manage"]);
+    expect([...(await loadStaff(editor.id))!.permissions].sort()).toEqual(["blog.manage", "courses.manage"]);
+    await expect(setRolePermissions(owner, "super_admin", ["blog.manage"])).rejects.toMatchObject({ code: "forbidden" });
+    await setRolePermissions(owner, "editor", before);
+    expect(((await listRoleGrants()).editor ?? []).sort()).toEqual([...before].sort());
+  });
+
+  test("an invitation can be sent again until it is used", async () => {
+    const owner = await createStaff("super_admin");
+    const { id, url } = await inviteStaff(owner, { name: "Late", email: "late@example.com", role: "editor" });
+    const again = await resendInvitation(owner, id);
+    expect(again).toMatchObject({ emailSent: true });
+    expect(again.url).not.toBe(url);
+    expect((await listStaff()).find((person) => person.id === id)).toMatchObject({ hasPassword: false, role: "editor", lastSignIn: null });
+    await db.update(users).set({ emailVerified: true }).where(eq(users.id, id));
+    await expect(resendInvitation(owner, id)).rejects.toMatchObject({ code: "conflict" });
   });
 });

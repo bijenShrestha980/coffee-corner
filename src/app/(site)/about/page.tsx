@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 
 import { BeanImage } from "@/components/brand/bean-image";
@@ -8,13 +7,14 @@ import type { AboutContent } from "@/features/about/schema";
 import { Closing } from "@/features/home/sections/closing";
 import { cn } from "@/lib/cn";
 import { listInstructors } from "@/server/content/courses";
+import { pageMetadata } from "@/server/content/metadata";
 import { getPageContent } from "@/server/content/pages";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
+export const generateMetadata = () => pageMetadata("about", {
   title: "About",
   description: "Coffee Corner is a café and barista school in Chabahil, Kathmandu. See how we teach and who you will learn from.",
-};
+});
 
 export default async function AboutPage() {
   const [content, instructors] = await Promise.all([getPageContent("about"), listInstructors()]);

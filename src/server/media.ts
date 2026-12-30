@@ -9,6 +9,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { mediaAssets } from "@/db/schema";
 import { logActivity } from "./activity";
+import { findMediaUse } from "./admin/media";
 import { AppError } from "./errors";
 import { requireStorage } from "./storage";
 
@@ -81,8 +82,11 @@ export async function finishUpload(id: string, staffId: string) {
   return describe(saved);
 }
 
+/** Refuses while the image is in use, because a page would be left with a gap. */
 export async function deleteMedia(id: string, staffId: string) {
   const storage = requireStorage();
+  const uses = await findMediaUse(id);
+  if (uses.length > 0) throw new AppError("conflict", `This image is in use: ${uses.slice(0, 5).map(({ where, title }) => `${where} (${title})`).join(", ")}. Replace it there first.`);
   const removed = await db.transaction(async (tx) => {
     const [row] = await tx.delete(mediaAssets).where(eq(mediaAssets.id, id)).returning();
     if (row) await logActivity({ actorId: staffId, action: "media.deleted", entity: { type: "media", id }, details: { name: row.originalName } }, tx);

@@ -37,16 +37,35 @@ export async function createInquiry({ consent: _consent, courseId, ...input }: z
   return created!;
 }
 
+async function loadForEmail(id: string) {
+  const [row] = await db.select({ inquiry: inquiries, course: courses.title }).from(inquiries).leftJoin(courses, eq(courses.id, inquiries.courseId)).where(eq(inquiries.id, id));
+  if (!row) return null;
+  const [brand, { notifyAddress }] = await Promise.all([getEmailBrand(), getSettings("email")]);
+  return { ...row, brand, notifyAddress, entity: { type: "inquiry", id } };
+}
+
+/** Both answer whether the email went out, or null when the enquiry is gone. */
+export async function emailInquiryStaff(id: string) {
+  const data = await loadForEmail(id);
+  if (!data) return null;
+  const { inquiry, course, brand, notifyAddress, entity } = data;
+  return (await sendEmail({ to: notifyAddress, template: "inquiry-staff", content: inquiryStaffEmail(brand, { ...inquiry, course }), replyTo: inquiry.email, entity })).ok;
+}
+
+export async function emailInquiryVisitor(id: string) {
+  const data = await loadForEmail(id);
+  if (!data) return null;
+  const { inquiry, course, brand, notifyAddress, entity } = data;
+  return (await sendEmail({ to: inquiry.email, template: "inquiry-received", content: inquiryReceivedEmail(brand, { name: inquiry.name, course }), replyTo: notifyAddress, entity })).ok;
+}
+
 /** Runs after the visitor has their answer. The enquiry is already saved, so a failed email loses nothing. */
 export async function announceInquiry(id: string) {
-  const [row] = await db.select({ inquiry: inquiries, course: courses.title }).from(inquiries).leftJoin(courses, eq(courses.id, inquiries.courseId)).where(eq(inquiries.id, id));
-  if (!row) return;
-  const { inquiry, course } = row;
-  const [brand, { notifyAddress }, { pushOnInquiry }] = await Promise.all([getEmailBrand(), getSettings("email"), getSettings("notifications")]);
-  const entity = { type: "inquiry", id };
+  const [[inquiry], { pushOnInquiry, emailOnInquiry }] = await Promise.all([db.select({ name: inquiries.name, subject: inquiries.subject }).from(inquiries).where(eq(inquiries.id, id)), getSettings("notifications")]);
+  if (!inquiry) return;
   await Promise.all([
-    sendEmail({ to: notifyAddress, template: "inquiry-staff", content: inquiryStaffEmail(brand, { ...inquiry, course }), replyTo: inquiry.email, entity }),
-    sendEmail({ to: inquiry.email, template: "inquiry-received", content: inquiryReceivedEmail(brand, { name: inquiry.name, course }), replyTo: notifyAddress, entity }),
+    emailOnInquiry && emailInquiryStaff(id),
+    emailInquiryVisitor(id),
     notifyStaff({
       permission: "inquiries.manage",
       kind: "inquiry",

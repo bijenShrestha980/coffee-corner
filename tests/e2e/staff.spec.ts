@@ -1,43 +1,7 @@
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
-
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
-const password = "seven quiet kettles";
-const emails = path.resolve("test-results", "e2e-data", "emails");
-
-async function inviteLink(address: string) {
-  for (const file of await readdir(emails)) {
-    if (!file.endsWith(".json")) continue;
-    const email = JSON.parse(await readFile(path.join(emails, file), "utf8")) as { to: string; text: string };
-    if (email.to === address) return email.text.match(/http\S+reset-password\S+/)![0];
-  }
-  throw new Error(`No invitation for ${address}`);
-}
-
-function collectErrors(page: Page) {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    // Failed sign-ins and missing pages are expected here.
-    if (message.type() === "error" && !/status of (401|404)/.test(message.text())) errors.push(message.text());
-  });
-  return errors;
-}
-
-async function signIn(page: Page, address: string, secret = password) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(address);
-  await page.getByLabel("Password", { exact: true }).fill(secret);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-async function checkAccessibility(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.map((v) => `${page.url()} ${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
-}
+import { checkAccessibility, collectErrors, inviteLink, password, signIn } from "./staff-helpers";
 
 test("an owner accepts the invitation, signs in, uploads an image and signs out", async ({ page }, { project }) => {
   const errors = collectErrors(page);
@@ -84,7 +48,7 @@ test("an owner accepts the invitation, signs in, uploads an image and signs out"
   expect(uploaded.wrongSize).toBe(403);
 });
 
-test("an editor sees no system information", async ({ page }, { project }) => {
+test("an editor sees no system information, and can change their own password", async ({ page }, { project }) => {
   const address = `editor-${project.name}@example.com`;
   await page.goto(await inviteLink(address));
   await page.getByLabel("New password").fill(password);
@@ -94,8 +58,25 @@ test("an editor sees no system information", async ({ page }, { project }) => {
   await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
   await expect(page.getByText("Connected services")).toHaveCount(0);
   await expect(page.getByText("Recent activity")).toHaveCount(0);
+  for (const label of ["Settings", "Staff", "Enquiries"]) await expect(page.getByRole("link", { name: label, exact: true })).toHaveCount(0);
+  for (const address of ["settings/general", "users", "inquiries", "courses", "activity"]) {
+    await page.goto(`/admin/${address}`);
+    await expect(page.getByRole("heading", { name: "This page isn’t here" }), address).toBeVisible();
+  }
+  expect((await page.request.get("/admin/inquiries/export")).status()).toBe(403);
   await page.goto("/admin/unknown");
   await expect(page.getByRole("heading", { name: "This page isn’t here" })).toBeVisible();
+
+  await page.goto("/admin/account");
+  await page.getByLabel("Current password").fill("not the password");
+  await page.getByLabel("New password").fill("nine calm teapots");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("The current password is not right.")).toBeVisible();
+  await page.getByLabel("Current password").fill(password);
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Your password is changed.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
 });
 
 test("visitors cannot reach the admin or its API", async ({ page, request, baseURL }) => {
@@ -130,4 +111,7 @@ test("pages carry security headers, and staff pages the strict script policy", a
   const scripts = login.headers()["content-security-policy"]!.split("; ").find((directive) => directive.startsWith("script-src"));
   expect(scripts).toMatch(/'nonce-[^']+' 'strict-dynamic'$/);
   expect(login.headers()["cache-control"]).toContain("no-store");
+  const worker = await request.get("/push/OneSignalSDKWorker.js");
+  expect(worker.headers()["content-type"]).toContain("javascript");
+  expect(worker.headers()["content-security-policy"]).toContain("script-src 'self' https://cdn.onesignal.com");
 });

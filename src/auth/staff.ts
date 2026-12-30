@@ -47,10 +47,16 @@ export async function requireStaffPage(permission?: Permission) {
   return staff;
 }
 
-/** For server actions and API routes. */
-export async function requirePermission(permission: Permission) {
+/** For server actions and API routes that every staff member may use, such as their own account. */
+export async function requireStaff() {
   const staff = await getStaff();
   if (!staff) throw new AppError("unauthenticated", "Please sign in again.");
+  return staff;
+}
+
+/** For server actions and API routes. */
+export async function requirePermission(permission: Permission) {
+  const staff = await requireStaff();
   if (!staff.permissions.has(permission)) throw new AppError("forbidden", "Your role does not allow this.");
   return staff;
 }

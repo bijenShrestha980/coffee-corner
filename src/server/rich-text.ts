@@ -26,7 +26,7 @@ export function cleanRichText(html: string) {
   });
 }
 
-function isOwnImage(src = "") {
+export function isOwnImage(src = "") {
   return Boolean(env.MEDIA_URL && src.startsWith(`${env.MEDIA_URL}/media/`)) || src.startsWith("/api/local-storage/media/") || src.startsWith("/images/");
 }
 

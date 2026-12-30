@@ -71,13 +71,20 @@ export function SelectField({ label, hint, error, className, children, ...props 
   );
 }
 
-export function Checkbox({ children, error, ...props }: Omit<ComponentProps<"input">, "id" | "type"> & { error?: string }) {
-  const { id, control } = useFieldIds({ error });
+export function Checkbox({ children, hint, error, ...props }: Omit<ComponentProps<"input">, "id" | "type"> & { hint?: string; error?: string }) {
+  const { id, control } = useFieldIds({ hint, error });
   return (
     <div>
       <div className="flex gap-3">
         <input type="checkbox" {...props} {...control} className="mt-1 size-5 shrink-0 accent-espresso" />
-        <label htmlFor={id}>{children}</label>
+        <div>
+          <label htmlFor={id}>{children}</label>
+          {hint && (
+            <p id={`${id}-hint`} className="text-[0.9375rem] text-espresso-700">
+              {hint}
+            </p>
+          )}
+        </div>
       </div>
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>

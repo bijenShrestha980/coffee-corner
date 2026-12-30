@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Logo } from "@/components/brand/logo";
+import { type CustomLogo, Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import { mainNavigation } from "@/lib/navigation";
 
 import { MobileMenu } from "./mobile-menu";
 
-export function Header() {
+export function Header({ name, logo }: { name: string; logo: CustomLogo | null }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -29,8 +29,8 @@ export function Header() {
       )}
     >
       <div className="flex items-center justify-between gap-8">
-        <Link href="/" aria-label="Coffee Corner home" className="shrink-0">
-          <Logo reversed priority className={cn("transition-[width] duration-300", scrolled ? "w-40" : "w-48 lg:w-54")} />
+        <Link href="/" aria-label={`${name} home`} className="shrink-0">
+          <Logo reversed custom={logo} priority className={cn("transition-[width] duration-300", scrolled ? "w-40" : "w-48 lg:w-54")} />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] font-medium lg:flex">
           {mainNavigation.map((item) => {
@@ -47,7 +47,7 @@ export function Header() {
             );
           })}
         </nav>
-        <MobileMenu />
+        <MobileMenu logo={logo} />
       </div>
     </header>
   );

@@ -2,7 +2,7 @@
 
 Website for Coffee Corner, a café and barista school in Chabahil, Kathmandu.
 
-**Status:** Phase 4 of 7 is finished. All public pages work, including enquiries and booking. The admin screens come in Phase 5; until then, content is changed in the database.
+**Status:** Phase 5 of 7 is finished. The public site and the admin work. A full security and test round (Phase 6) and deployment (Phase 7) come next.
 
 ## Run it
 
@@ -39,11 +39,26 @@ During development no email leaves the computer. Emails, push messages and uploa
 | `pnpm db:migrate` | Applies migrations and adds missing roles, permissions and page content |
 | `pnpm local:up` / `pnpm local:stop` | Starts / stops the local database |
 
+### The admin
+
+| Menu | What it is for |
+| --- | --- |
+| Enquiries | Read, search, set a status, add notes, archive, delete for good, export to CSV |
+| Appointments | List and calendar, approve, reject, move, cancel, complete. "Availability" holds the bookable hours, closed days and appointment types. |
+| Courses, Instructors, Testimonials, Gallery, Blog, News | Add, edit, order, publish or schedule. Deleted courses, instructors and articles go to a trash first. |
+| Pages | Texts and pictures of the homepage, About, Privacy and Terms. Each section can be hidden. |
+| Image library | Upload, describe, see where an image is used, delete |
+| Settings | Name, logo, contact, opening hours, footer, booking rules, search results, email and notifications |
+| Staff | Invite people, change roles, disable accounts, and choose what each role may do |
+| Activity | Who changed what, and when |
+
+A person's name at the top of the page opens their own account: name, password and push notifications. Saved changes appear on the website at once.
+
 ### Sample content
 
 A new site has little to show. `pnpm sample:add` fills the local database with courses, articles, photos, testimonials and opening times, all named "Sample ...". `pnpm sample:remove` takes them out again. Both refuse to run against any database that is not on this computer.
 
-Public pages refresh at most every five minutes in a production build. In development they are always current.
+Public pages in a production build refresh after every change in the admin, and at least every five minutes when visited. In development they are always current.
 
 Every setting is listed in [.env.example](.env.example).
 
@@ -56,9 +71,10 @@ Every setting is listed in [.env.example](.env.example).
 | `src/components` | Shared brand, motion, site and UI components |
 | `src/db` | Database tables and starting data. Migrations are in `drizzle/`. |
 | `src/emails` | Email templates |
-| `src/features` | One folder per part of the site: homepage, courses, booking, articles, gallery and so on |
-| `src/server` | Business rules and outside services. Email, storage and push each sit behind an interface. |
-| `public/brand` | Logo files |
+| `src/features` | One folder per part of the site: homepage, courses, booking, articles, gallery, admin and so on |
+| `src/server` | Business rules and outside services. `admin/` holds what only staff can do. Email, storage and push each sit behind an interface. |
+| `public/brand` | Logo files and the picture for shared links |
+| `public/push` | The background script OneSignal needs in the browser |
 | `tests` | Server tests (`integration`) and browser tests (`e2e`) |
 
 ## Documents

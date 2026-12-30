@@ -26,6 +26,35 @@ export function appointmentStaffEmail(brand: EmailBrand, appointment: Appointmen
   });
 }
 
+const changes = {
+  confirmed: { subject: "Your appointment is confirmed", line: "Your appointment is confirmed. We look forward to seeing you." },
+  rescheduled: { subject: "Your appointment has a new time", line: "We have moved your appointment to a new time." },
+  cancelled: { subject: "Your appointment is cancelled", line: "Your appointment has been cancelled." },
+  rejected: { subject: "We cannot offer this appointment", line: "We are sorry, but we cannot offer you this appointment." },
+} as const;
+export type AppointmentChange = keyof typeof changes;
+
+/** Tells the visitor what staff decided. `message` is written by staff. */
+export function appointmentChangedEmail(brand: EmailBrand, data: { change: AppointmentChange; name: string; type: string; when: string; previous?: string; message?: string }) {
+  const { subject, line } = changes[data.change];
+  const takesPlace = data.change === "confirmed" || data.change === "rescheduled";
+  return buildEmail({
+    ...brand,
+    subject,
+    preview: data.when,
+    heading: subject,
+    paragraphs: [greeting(data.name), line, ...(data.message ? data.message.split(/\n\s*\n/) : [])],
+    details: [
+      { label: data.previous ? "New time" : "Time", value: `${data.when} (Nepal time)` },
+      ...(data.previous ? [{ label: "Before", value: data.previous }] : []),
+      { label: "For", value: data.type },
+      ...(takesPlace ? [{ label: "Place", value: brand.address }] : []),
+    ],
+    action: takesPlace ? undefined : { label: "Choose another time", url: `${brand.siteUrl}/book` },
+    note: takesPlace ? "If this time does not suit you, reply to this email." : "Reply to this email if you have a question.",
+  });
+}
+
 export function appointmentVisitorEmail(brand: EmailBrand, data: { name: string; type: string; when: string; confirmed: boolean }) {
   return buildEmail({
     ...brand,

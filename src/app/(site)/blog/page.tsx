@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
 import { EmptyState } from "@/components/site/empty-state";
 import { PageHead } from "@/components/site/page-head";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ArticleIndex } from "@/features/articles/article-index";
 import { listArticles } from "@/server/content/articles";
+import { pageMetadata } from "@/server/content/metadata";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Blog", description: "Notes on coffee, technique and learning the craft." };
+export const generateMetadata = () => pageMetadata("blog", { title: "Blog", description: "Notes on coffee, technique and learning the craft." });
 
 export default async function BlogIndex() {
   const articles = await listArticles("blog");

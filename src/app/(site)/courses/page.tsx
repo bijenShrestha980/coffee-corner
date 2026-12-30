@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BeanImage } from "@/components/brand/bean-image";
@@ -9,12 +8,13 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { courseFacts } from "@/features/courses/labels";
 import { uniqueFilters } from "@/lib/filters";
 import { type CourseSummary, listCourses } from "@/server/content/courses";
+import { pageMetadata } from "@/server/content/metadata";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
+export const generateMetadata = () => pageMetadata("courses", {
   title: "Courses",
   description: "Barista training at Coffee Corner in Chabahil, Kathmandu: espresso, milk and latte art, taught at the machine.",
-};
+});
 
 export default async function CoursesPage() {
   const courses = await listCourses();

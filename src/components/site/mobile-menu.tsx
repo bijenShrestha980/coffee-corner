@@ -4,11 +4,11 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, useRef, useState } from "react";
 
-import { Logo } from "@/components/brand/logo";
+import { type CustomLogo, Logo } from "@/components/brand/logo";
 import { mainNavigation } from "@/lib/navigation";
 
 /** Full-screen menu. The native dialog provides the focus trap, Escape key and inert background. */
-export function MobileMenu() {
+export function MobileMenu({ logo }: { logo: CustomLogo | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -42,7 +42,7 @@ export function MobileMenu() {
       >
         <div className="gutter flex min-h-full flex-col pt-6 pb-10">
           <div className="flex items-center justify-between">
-            <Logo reversed className="w-48" />
+            <Logo reversed custom={logo} className="w-48" />
             <button type="button" onClick={() => toggle(false)} className="-mr-2 grid size-12 place-items-center">
               <X aria-hidden="true" className="size-7" strokeWidth={1.75} />
               <span className="sr-only">Close menu</span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useActionState, useEffect, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox, Notice } from "@/components/ui/field";
@@ -22,7 +22,10 @@ type PublicFormProps = {
 
 /** The shared parts of the enquiry and booking forms. It also works before the page's script has loaded. */
 export function PublicForm({ action, submitLabel, busyLabel, turnstileKey, done, children }: PublicFormProps) {
-  const [state, submit, busy] = useActionState(action, idle);
+  const [answer, submit] = useActionState(action, idle);
+  const [latest, setLatest] = useState<FormState | null>(null);
+  const [busy, start] = useTransition();
+  const state = latest ?? answer;
   const notice = useRef<HTMLParagraphElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const attempt = state.status === "error" ? state.attempt : 0;
@@ -33,6 +36,13 @@ export function PublicForm({ action, submitLabel, busyLabel, turnstileKey, done,
   useEffect(() => {
     if (state.status === "done") result.current?.focus();
   }, [state.status]);
+
+  // `action` serves people whose script has not loaded. With it, a lost connection is caught here and the text is kept.
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    start(async () => setLatest(await action(state, form).catch(() => connectionLost(form, attempt + 1))));
+  };
 
   if (state.status === "done") {
     return (
@@ -45,7 +55,7 @@ export function PublicForm({ action, submitLabel, busyLabel, turnstileKey, done,
   const failed = state.status === "error" ? state : null;
   return (
     // A new key after each failed attempt makes the fields start from the values that were typed.
-    <form key={attempt} action={submit} className="grid gap-7">
+    <form key={attempt} action={submit} onSubmit={send} className="grid gap-7">
       {failed && (
         <Notice ref={notice} tabIndex={-1} tone="danger">
           {failed.message}
@@ -74,6 +84,12 @@ export function PublicForm({ action, submitLabel, busyLabel, turnstileKey, done,
       </div>
     </form>
   );
+}
+
+function connectionLost(form: FormData, attempt: number): FormState {
+  const values = Object.fromEntries([...form].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+  const message = "The connection was lost, so we can’t tell if this reached us. What you typed is still here. If no email from us arrives in a few minutes, please send it again.";
+  return { status: "error", message, errors: {}, values, attempt };
 }
 
 type TurnstileApi = { render: (element: HTMLElement, options: { sitekey: string; theme: "light" }) => string; remove: (id: string) => void };

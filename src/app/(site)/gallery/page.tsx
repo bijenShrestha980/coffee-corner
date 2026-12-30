@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
-
 import { EmptyState } from "@/components/site/empty-state";
 import { PageHead } from "@/components/site/page-head";
 import { ButtonLink } from "@/components/ui/button-link";
 import { GalleryGrid } from "@/features/gallery/gallery-grid";
 import { uniqueFilters } from "@/lib/filters";
 import { listGallery } from "@/server/content/gallery";
+import { pageMetadata } from "@/server/content/metadata";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Gallery", description: "Training sessions, coffee, students and events at Coffee Corner in Chabahil, Kathmandu." };
+export const generateMetadata = () => pageMetadata("gallery", { title: "Gallery", description: "Training sessions, coffee, students and events at Coffee Corner in Chabahil, Kathmandu." });
 
 export default async function GalleryPage() {
   const photos = await listGallery();

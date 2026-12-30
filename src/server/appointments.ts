@@ -24,7 +24,7 @@ const maxUpcomingPerVisitor = 3;
 
 export type OpenDay = { date: string; slots: { startsAt: string; label: string }[] };
 
-type Slot = { date: string; startsAt: Date; endsAt: Date; capacity: number };
+export type Slot = { date: string; startsAt: Date; endsAt: Date; capacity: number };
 
 export async function listAppointmentTypes() {
   return db
@@ -35,7 +35,7 @@ export async function listAppointmentTypes() {
 }
 
 /** Every time a visitor could still choose, for an appointment of this length. */
-async function findOpenSlots(durationMinutes: number, now: Date): Promise<Slot[]> {
+export async function findOpenSlots(durationMinutes: number, now: Date): Promise<Slot[]> {
   const { timeZone, minNoticeHours, maxDaysAhead } = await getSettings("appointments");
   const today = zonedDate(now, timeZone);
   const lastDay = addDays(today, maxDaysAhead);
@@ -143,21 +143,21 @@ export function isOverlap(error: unknown) {
   return cause?.code === "23P01" && cause.constraint === "appointments_no_overlap";
 }
 
+/** Everything an email about an appointment needs, or null when the appointment is gone. */
+export async function loadAppointmentForEmail(id: string) {
+  const [row] = await db.select({ appointment: appointments, type: appointmentTypes.name }).from(appointments).innerJoin(appointmentTypes, eq(appointmentTypes.id, appointments.typeId)).where(eq(appointments.id, id));
+  if (!row) return null;
+  const [brand, { notifyAddress }, { timeZone }] = await Promise.all([getEmailBrand(), getSettings("email"), getSettings("appointments")]);
+  return { ...row, brand, notifyAddress, timeZone, when: formatAppointmentTime(row.appointment.startsAt, timeZone), entity: { type: "appointment", id } };
+}
+
 /** Runs after the visitor has their answer. */
 export async function announceAppointment(id: string) {
-  const [row] = await db.select({ appointment: appointments, type: appointmentTypes.name }).from(appointments).innerJoin(appointmentTypes, eq(appointmentTypes.id, appointments.typeId)).where(eq(appointments.id, id));
-  if (!row) return;
-  const { appointment, type } = row;
-  const [brand, { notifyAddress }, { pushOnAppointment }, { timeZone }] = await Promise.all([
-    getEmailBrand(),
-    getSettings("email"),
-    getSettings("notifications"),
-    getSettings("appointments"),
-  ]);
-  const when = formatAppointmentTime(appointment.startsAt, timeZone);
-  const entity = { type: "appointment", id };
+  const [data, { pushOnAppointment, emailOnAppointment }] = await Promise.all([loadAppointmentForEmail(id), getSettings("notifications")]);
+  if (!data) return;
+  const { appointment, type, brand, notifyAddress, when, entity } = data;
   await Promise.all([
-    sendEmail({ to: notifyAddress, template: "appointment-staff", content: appointmentStaffEmail(brand, { ...appointment, type, when }), replyTo: appointment.email, entity }),
+    emailOnAppointment && sendEmail({ to: notifyAddress, template: "appointment-staff", content: appointmentStaffEmail(brand, { ...appointment, type, when }), replyTo: appointment.email, entity }),
     sendEmail({
       to: appointment.email,
       template: appointment.status === "confirmed" ? "appointment-confirmed" : "appointment-received",

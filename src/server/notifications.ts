@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 
 import type { Permission } from "@/auth/permissions";
 import { db } from "@/db";
@@ -12,6 +12,8 @@ import { type PushProvider, pushProvider } from "./push";
 type StaffNotice = {
   /** Everyone who holds this permission is told. */
   permission: Permission;
+  /** The person who caused it, who does not need to be told. */
+  except?: string;
   kind: string;
   /** Shown in the admin. May name the visitor. */
   title: string;
@@ -29,7 +31,7 @@ export async function notifyStaff(notice: StaffNotice, provider: PushProvider | 
       .from(users)
       .innerJoin(userRoles, eq(userRoles.userId, users.id))
       .innerJoin(rolePermissions, eq(rolePermissions.roleKey, userRoles.roleKey))
-      .where(and(eq(rolePermissions.permissionKey, notice.permission), isNull(users.disabledAt)));
+      .where(and(eq(rolePermissions.permissionKey, notice.permission), isNull(users.disabledAt), notice.except ? ne(users.id, notice.except) : undefined));
     if (recipients.length === 0) return;
 
     const { kind, title, body = "", href } = notice;

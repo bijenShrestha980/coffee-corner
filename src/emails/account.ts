@@ -41,3 +41,13 @@ export function verifyEmailEmail(brand: EmailBrand, data: { name: string; url: s
     note: "The link works for one hour. If you do not have an account with us, ignore this email.",
   });
 }
+
+export function testEmail(brand: EmailBrand, name: string) {
+  return buildEmail({
+    ...brand,
+    subject: "Test email from the website",
+    preview: "Email is working.",
+    heading: "Email is working",
+    paragraphs: [`${name} sent this from the settings page. New enquiries and appointment requests arrive at this address.`],
+  });
+}

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { EmptyState } from "@/components/site/empty-state";
@@ -7,9 +6,10 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { env } from "@/env";
 import { BookingForm } from "@/features/booking/booking-form";
 import { getOpenDays, listAppointmentTypes } from "@/server/appointments";
+import { pageMetadata } from "@/server/content/metadata";
 import { getSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: "Book an appointment", description: "Choose a time to visit Coffee Corner in Chabahil, Kathmandu, and ask about barista training." };
+export const generateMetadata = () => pageMetadata("book", { title: "Book an appointment", description: "Choose a time to visit Coffee Corner in Chabahil, Kathmandu, and ask about barista training." });
 
 export default async function BookPage() {
   await connection(); // open times must be current

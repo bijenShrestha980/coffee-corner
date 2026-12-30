@@ -33,6 +33,11 @@
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-image": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "aws4fetch": "1.0.20",
     "better-auth": "1.7.32",
     "clsx": "2.1.1",
