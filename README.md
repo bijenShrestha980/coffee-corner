@@ -2,7 +2,7 @@
 
 Website for Coffee Corner, a café and barista school in Chabahil, Kathmandu.
 
-**Status:** Phase 6 of 7 is finished. The public site and the admin work and have had a security and test round. Deployment (Phase 7) comes next.
+**Status:** The public site and the admin are finished and tested. The site is not online yet: [DEPLOYMENT.md](DEPLOYMENT.md) lists every step to get it there.
 
 ## Run it
 
@@ -37,6 +37,8 @@ During development no email leaves the computer. Emails, push messages and uploa
 | `pnpm sample:add` / `pnpm sample:remove` | Adds / removes sample content in the local database |
 | `pnpm db:generate` | Writes a migration after a change in `src/db/schema` |
 | `pnpm db:migrate` | Applies migrations and adds missing roles, permissions and page content |
+| `pnpm live:check` | Tries the live database, storage, email and other services with the settings in `.env.live` |
+| `pnpm live:admin` | Creates a Super Admin on the live site, with the settings in `.env.live` |
 | `pnpm local:up` / `pnpm local:stop` | Starts / stops the local database |
 
 ### Testing in Firefox and Safari's engine
@@ -85,10 +87,14 @@ Every setting is listed in [.env.example](.env.example).
 | `src/server` | Business rules and outside services. `admin/` holds what only staff can do. Email, storage and push each sit behind an interface. |
 | `public/brand` | Logo files and the picture for shared links |
 | `public/push` | The background script OneSignal needs in the browser |
+| `scripts` | The commands above |
 | `tests` | Server tests (`integration`) and browser tests (`e2e`) |
 
 ## Documents
 
+- [Deployment](DEPLOYMENT.md): going live, settings, backups, maintenance, troubleshooting and costs
+- [Architecture](ARCHITECTURE.md): how the parts fit together, and how to add to them
+- [Security](SECURITY.md): how the site is protected, and how to report a problem
 - [Project brief](docs/BRIEF.md)
 - [Plan and decisions](docs/PLAN.md)
 - [Design direction](docs/design/direction.html)

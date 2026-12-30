@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Bean } from "@/components/brand/bean";
 import { Logo } from "@/components/brand/logo";
 import { getSettings } from "@/server/settings";
+
+export const metadata: Metadata = { manifest: "/staff.webmanifest" };
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const { logo } = await getSettings("general");

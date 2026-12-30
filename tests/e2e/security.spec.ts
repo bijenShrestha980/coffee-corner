@@ -75,3 +75,18 @@ test("pages and errors give nothing away about the system", async ({ request }) 
     expect(await response.text(), address).not.toMatch(/DATABASE_URL|BETTER_AUTH_SECRET|node_modules|postgres/i);
   }
 });
+
+test("the admin can be added to a phone's Home Screen, which iPhones need for notifications", async ({ page, request }) => {
+  await page.goto("/login");
+  const address = await page.locator('link[rel="manifest"]').getAttribute("href");
+  const manifest = await request.get(address!);
+  expect(manifest.headers()["content-type"]).toContain("application/manifest+json");
+  const { display, start_url, icons } = (await manifest.json()) as { display: string; start_url: string; icons: { src: string }[] };
+  expect({ display, start_url }).toEqual({ display: "standalone", start_url: "/admin" });
+  for (const path of [...icons.map(({ src }) => src), (await page.locator('link[rel="apple-touch-icon"]').getAttribute("href"))!]) {
+    expect((await request.get(path)).headers()["content-type"], path).toBe("image/png");
+  }
+  // Visitors are not offered an app.
+  await page.goto("/");
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+});

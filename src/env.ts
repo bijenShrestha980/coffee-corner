@@ -4,6 +4,9 @@ import { z } from "zod";
 
 const optional = z.string().min(1).optional();
 
+// Netlify sets NETLIFY only while it builds the site. A running site can be recognised by SITE_ID.
+const onNetlify = Boolean(process.env.NETLIFY || process.env.SITE_ID);
+
 const schema = z
   .object({
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "must start with postgresql://"),
@@ -11,7 +14,7 @@ const schema = z
     /** The public address of the site, without a trailing slash. */
     BETTER_AUTH_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
     /** Header that the hosting provider sets to the visitor's address and visitors cannot fake. */
-    CLIENT_IP_HEADER: z.string().default(process.env.NETLIFY ? "x-nf-client-connection-ip" : "x-forwarded-for"),
+    CLIENT_IP_HEADER: z.string().default(onNetlify ? "x-nf-client-connection-ip" : "x-forwarded-for"),
 
     /** Writes email, push messages and uploads to LOCAL_DATA_DIR instead of using outside services. */
     LOCAL_SERVICES: z.stringbool().default(false),
@@ -48,7 +51,7 @@ const schema = z
     together(["R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "MEDIA_URL"]);
     together(["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]);
     together(["ONESIGNAL_APP_ID", "ONESIGNAL_REST_API_KEY"]);
-    if (env.LOCAL_SERVICES && process.env.NETLIFY) {
+    if (env.LOCAL_SERVICES && onNetlify) {
       context.addIssue({ code: "custom", path: ["LOCAL_SERVICES"], message: "must not be set on the live site" });
     }
   });

@@ -18,6 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/migrate.ts",
     "admin:create": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/create-admin.ts",
+    "live:admin": "tsx --conditions=react-server --env-file=.env.live scripts/create-admin.ts",
+    "live:check": "tsx --conditions=react-server --env-file=.env.live scripts/check-live.ts",
     "sample:add": "node scripts/local.mjs up && tsx --conditions=react-server --env-file-if-exists=.env.local scripts/sample.ts add",
     "sample:remove": "node scripts/local.mjs up && tsx --conditions=react-server --env-file-if-exists=.env.local scripts/sample.ts remove",
     "local:up": "node scripts/local.mjs up",

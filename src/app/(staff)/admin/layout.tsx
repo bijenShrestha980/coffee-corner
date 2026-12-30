@@ -9,7 +9,8 @@ import { navigationFor } from "@/features/admin/navigation";
 import { countUnread } from "@/server/admin/overview";
 import { getSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin" } };
+// iPhones allow push notifications only for a site on the Home Screen that has a manifest.
+export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin" }, manifest: "/staff.webmanifest" };
 
 /** Every admin page also calls requireStaffPage itself: a layout does not run again on each navigation. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -1,6 +1,6 @@
 # Coffee Corner: plan
 
-Status: approved on 29 December 2026. Phases 1 to 5 are finished. Phase 6 is next.
+Status: approved on 29 December 2026. All seven phases are built. Going live needs the domain and service accounts, as described in [DEPLOYMENT.md](../DEPLOYMENT.md).
 
 The visual half of this proposal is [design/direction.html](design/direction.html). Open it in a browser.
 
@@ -185,7 +185,7 @@ The original project brief is in [BRIEF.md](BRIEF.md).
 
 ## 8. Hosting cost
 
-The site will be hosted on **Netlify**. Free limits checked on 29 December 2026.
+The site will be hosted on **Netlify**. This was the comparison made on 29 December 2026. [DEPLOYMENT.md](../DEPLOYMENT.md#o-costs-and-free-limits) has the full and current table.
 
 | Service | Free allowance | What to know |
 | --- | --- | --- |
