@@ -15,6 +15,13 @@
       "when": 1798561038670,
       "tag": "0001_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798564990406,
+      "tag": "0002_optional_course_level",
+      "breakpoints": true
     }
   ]
 }

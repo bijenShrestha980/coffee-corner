@@ -11,10 +11,9 @@ import { Statistics } from "./sections/statistics";
 import { Stories } from "./sections/stories";
 import { Testimonials } from "./sections/testimonials";
 import { TrainingStory } from "./story/training-story";
-import type { VisibleHomeContent } from "./schema";
-import type { HomeCollections } from "./types";
+import type { HomeCollections, HomeContent, VisibleContent } from "./types";
 
-export function HomePage({ content, collections }: { content: VisibleHomeContent; collections: HomeCollections }) {
+export function HomePage({ content, collections }: { content: VisibleContent<HomeContent>; collections: HomeCollections }) {
   return (
     <>
       {content.hero && <Hero content={content.hero} />}

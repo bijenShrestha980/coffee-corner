@@ -1,5 +1,8 @@
-/** Serves the production build for browser tests, with its own database and its own folder for emails and uploads. */
-import { spawn } from "node:child_process";
+/**
+ * Builds and serves the site for browser tests, with its own database full of sample content and its own folder
+ * for emails and uploads. The build is needed because public pages are made from the database ahead of time.
+ */
+import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
 import path from "node:path";
@@ -29,15 +32,26 @@ Object.assign(process.env, {
 const { pool, schema } = await import("../../src/db");
 const { seedEssentials } = await import("../../src/db/seed");
 const { inviteStaff } = await import("../../src/server/staff");
+const { addSampleContent } = await import("../../src/db/sample");
 const db = drizzle(pool, { schema, casing: "snake_case" });
 await migrate(db, { migrationsFolder: "drizzle" });
 await seedEssentials(db);
+await addSampleContent();
 for (const device of ["desktop", "mobile"]) {
   await inviteStaff("console", { name: `Owner ${device}`, email: `owner-${device}@example.com`, role: "super_admin" });
   await inviteStaff("console", { name: `Editor ${device}`, email: `editor-${device}@example.com`, role: "editor" });
 }
 await pool.end();
 
-const server = spawn(process.execPath, [path.resolve("node_modules/next/dist/bin/next"), "start", "--port", port], { stdio: "inherit" });
+const next = path.resolve("node_modules/next/dist/bin/next");
+// E2E_REUSE_BUILD=1 skips the build when only the tests have changed.
+if (!process.env.E2E_REUSE_BUILD) {
+  const build = spawnSync(process.execPath, [next, "build"], { encoding: "utf8" });
+  if (build.status !== 0) {
+    console.error(build.stdout, build.stderr);
+    process.exit(1);
+  }
+}
+const server = spawn(process.execPath, [next, "start", "--port", port], { stdio: "inherit" });
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
 server.on("exit", (code) => process.exit(code ?? 0));

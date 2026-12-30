@@ -31,6 +31,9 @@ const schema = z
       .transform((url) => url.replace(/\/+$/, ""))
       .optional(),
 
+    TURNSTILE_SITE_KEY: optional,
+    TURNSTILE_SECRET_KEY: optional,
+
     ONESIGNAL_APP_ID: optional,
     ONESIGNAL_REST_API_KEY: optional,
   })
@@ -43,6 +46,7 @@ const schema = z
     };
     together(["RESEND_API_KEY", "EMAIL_FROM"]);
     together(["R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "MEDIA_URL"]);
+    together(["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]);
     together(["ONESIGNAL_APP_ID", "ONESIGNAL_REST_API_KEY"]);
     if (env.LOCAL_SERVICES && process.env.NETLIFY) {
       context.addIssue({ code: "custom", path: ["LOCAL_SERVICES"], message: "must not be set on the live site" });

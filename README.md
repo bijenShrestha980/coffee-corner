@@ -2,7 +2,7 @@
 
 Website for Coffee Corner, a café and barista school in Chabahil, Kathmandu.
 
-**Status:** Phase 3 of 7 is finished. The homepage, staff sign-in and the server side (database, permissions, email, image storage, push) work. The other public pages come in Phase 4 and the admin screens in Phase 5, so most navigation links lead to the 404 page for now.
+**Status:** Phase 4 of 7 is finished. All public pages work, including enquiries and booking. The admin screens come in Phase 5; until then, content is changed in the database.
 
 ## Run it
 
@@ -33,12 +33,17 @@ During development no email leaves the computer. Emails, push messages and uploa
 | `pnpm build` then `pnpm start` | Production build, served locally. The database must be running. |
 | `pnpm typecheck` / `pnpm lint` | TypeScript / ESLint |
 | `pnpm test` | Server tests, each file with its own temporary database |
-| `pnpm test:e2e` | Browser tests. Run `pnpm build` first. Needs Google Chrome installed. |
+| `pnpm test:e2e` | Browser tests. Builds the site with sample content first, so run `pnpm build` again before `pnpm start`. Needs Google Chrome installed. |
+| `pnpm sample:add` / `pnpm sample:remove` | Adds / removes sample content in the local database |
 | `pnpm db:generate` | Writes a migration after a change in `src/db/schema` |
 | `pnpm db:migrate` | Applies migrations and adds missing roles, permissions and page content |
 | `pnpm local:up` / `pnpm local:stop` | Starts / stops the local database |
 
-In development, http://localhost:3000/dev/home-preview shows the homepage with sample courses, statistics, testimonials, photos and news. It returns 404 in production.
+### Sample content
+
+A new site has little to show. `pnpm sample:add` fills the local database with courses, articles, photos, testimonials and opening times, all named "Sample ...". `pnpm sample:remove` takes them out again. Both refuse to run against any database that is not on this computer.
+
+Public pages refresh at most every five minutes in a production build. In development they are always current.
 
 Every setting is listed in [.env.example](.env.example).
 
@@ -51,7 +56,7 @@ Every setting is listed in [.env.example](.env.example).
 | `src/components` | Shared brand, motion, site and UI components |
 | `src/db` | Database tables and starting data. Migrations are in `drizzle/`. |
 | `src/emails` | Email templates |
-| `src/features` | Homepage sections, account forms and admin parts |
+| `src/features` | One folder per part of the site: homepage, courses, booking, articles, gallery and so on |
 | `src/server` | Business rules and outside services. Email, storage and push each sit behind an interface. |
 | `public/brand` | Logo files |
 | `tests` | Server tests (`integration`) and browser tests (`e2e`) |

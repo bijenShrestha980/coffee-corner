@@ -1,6 +1,6 @@
 # Coffee Corner: plan
 
-Status: approved on 29 December 2026. Phases 1 to 3 are finished. Phase 4 is next.
+Status: approved on 29 December 2026. Phases 1 to 4 are finished. Phase 5 is next.
 
 The visual half of this proposal is [design/direction.html](design/direction.html). Open it in a browser.
 
@@ -117,9 +117,18 @@ The entities follow section 6 of the brief. These are the decisions that matter:
 - **Double booking.** Each appointment holds a numbered seat. An exclusion constraint rejects two pending, confirmed or rescheduled appointments that share a seat and overlap in time, so PostgreSQL itself prevents a clash. This replaced the planned unique index, which would have missed overlaps between appointments of different lengths. The slot capacity sets the number of seats.
 - **Time zone.** Times are stored in UTC and shown in the school's time zone, `Asia/Kathmandu` (UTC+5:45), which is a setting.
 - **Scheduled posts.** A post is public when it is published and its date has passed. No scheduled job is needed.
-- **Page content.** Homepage and About sections are stored as JSON, each checked by its own schema. Staff can edit, reorder and hide sections, but cannot break the layout.
+- **Page content.** Homepage, About and legal pages are stored as JSON, each section checked by its own schema. Staff can edit and hide sections, but cannot break the layout. The order is fixed, because the backgrounds and animations are designed to follow each other.
 - **Soft delete.** Used for enquiries, appointments, courses, posts and news.
 - **Statistics and testimonials.** These start empty, and their sections stay hidden until real entries are added.
+
+**Public pages**
+
+- Pages are built ahead of time and refreshed at most every five minutes, which is also how scheduled posts appear. The booking page is always made fresh.
+- Unknown details (phone, hours, mission, history, facilities, course length and so on) are left out of the page until they are filled in.
+- Both forms are limited to 5 messages per address in 10 minutes. Cloudflare Turnstile can be added with two keys.
+- Confirmation emails to visitors never repeat their message, so the forms cannot be used to send adverts to other people.
+- A visitor can hold up to 3 upcoming appointments. Requests wait for staff approval unless automatic confirmation is turned on.
+- The Google map loads only after the visitor presses a button, so Google receives nothing before that.
 
 ## 6. Access control
 

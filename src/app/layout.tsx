@@ -19,7 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(env.BETTER_AUTH_URL),
     title: { default: `${settings.name} | Barista school in Kathmandu`, template: `%s | ${settings.name}` },
     description: settings.description,
+    alternates: { canonical: "./" },
     openGraph: { siteName: settings.name, type: "website", locale: "en" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

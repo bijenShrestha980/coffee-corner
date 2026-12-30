@@ -1,7 +1,7 @@
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { allPermissions, allRoles, permissionCatalogue, roleCatalogue } from "@/auth/permissions";
-import { homeDefaults } from "@/features/home/defaults";
+import { pages } from "@/features/pages";
 import * as schema from "./schema";
 
 /**
@@ -30,7 +30,28 @@ export async function seedEssentials(db: NodePgDatabase<typeof schema>) {
 
     await tx
       .insert(schema.pageSections)
-      .values(Object.entries(homeDefaults).map(([section, content]) => ({ page: "home", section, content })))
+      .values(Object.entries(pages).flatMap(([page, { defaults }]) => Object.entries(defaults).map(([section, content]) => ({ page, section, content }))))
       .onConflictDoNothing();
+
+    // The course named on the school's certificate. Only its known details are filled in. Added once, to an empty list.
+    if ((await tx.$count(schema.courses)) === 0) await tx.insert(schema.courses).values(baristaTraining);
+    if ((await tx.$count(schema.appointmentTypes)) === 0) {
+      await tx.insert(schema.appointmentTypes).values({ name: "Visit the school", description: "See where you will train, meet us and ask about the courses.", durationMinutes: 30 });
+    }
   });
 }
+
+const baristaTraining: typeof schema.courses.$inferInsert = {
+  slug: "barista-training-program",
+  title: "Barista Training Program",
+  summary: "Practical training in espresso preparation, milk steaming and latte art.",
+  description: "<p>Learn the three skills behind every good coffee, one after the other, and practise them at the machine.</p><p>When you complete the program you receive a Coffee Corner certificate for your practical skills.</p>",
+  curriculum: [
+    { title: "Espresso preparation", topics: [] },
+    { title: "Milk steaming", topics: [] },
+    { title: "Latte art", topics: [] },
+  ],
+  status: "published",
+  isFeatured: true,
+  publishedAt: new Date("2026-12-29T00:00:00Z"),
+};

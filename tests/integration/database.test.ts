@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test, vi } from "vitest";
 import { db } from "@/db";
 import { activityLogs, appointments, appointmentTypes, pageSections, rateLimits, websiteSettings } from "@/db/schema";
 import { homeDefaults } from "@/features/home/defaults";
-import { getHomeContent } from "@/server/content/home";
+import { getPageContent } from "@/server/content/pages";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { getSettings, saveSettings } from "@/server/settings";
 import { createStaff } from "../support/staff";
@@ -64,11 +64,11 @@ test("activity history cannot be edited", async () => {
 describe("site content", () => {
   test("comes from the database, hides hidden sections and survives broken data", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await getHomeContent()).toEqual(homeDefaults);
+    expect(await getPageContent("home")).toEqual(homeDefaults);
     await db.update(pageSections).set({ content: { ...homeDefaults.hero, title: "New title" } }).where(eq(pageSections.section, "hero"));
     await db.update(pageSections).set({ isVisible: false }).where(eq(pageSections.section, "studio"));
     await db.update(pageSections).set({ content: { ...homeDefaults.closing, primary: { label: "x", href: "javascript:alert(1)" } } }).where(eq(pageSections.section, "closing"));
-    const content = await getHomeContent();
+    const content = await getPageContent("home");
     expect(content.hero?.title).toBe("New title");
     expect(content.studio).toBeNull();
     expect(content.closing).toEqual(homeDefaults.closing);

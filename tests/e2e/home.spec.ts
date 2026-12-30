@@ -4,9 +4,8 @@ import { expect, type Page, test } from "@playwright/test";
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  // Link prefetches for pages that arrive in Phase 4 return 404; everything else must be clean.
   page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().includes("404")) errors.push(message.text());
+    if (message.type() === "error") errors.push(message.text());
   });
   return errors;
 }
@@ -90,8 +89,8 @@ test("menu opens, traps focus and closes with Escape", async ({ page, isMobile }
   await expect(button).toBeFocused();
 });
 
-test("unknown addresses get the branded 404, and the preview page is not public", async ({ page }) => {
-  for (const path of ["/nothing-here", "/dev/home-preview"]) {
+test("unknown addresses get the branded 404", async ({ page }) => {
+  for (const path of ["/nothing-here", "/courses/no-such-course", "/blog/no-such-post"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "This page isn’t here" })).toBeVisible();

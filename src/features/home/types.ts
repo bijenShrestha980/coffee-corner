@@ -1,8 +1,10 @@
 import type { HomeContent } from "./schema";
 
 export type { HomeContent } from "./schema";
+/** A hidden or unwritten section is null. */
+export type VisibleContent<Content> = { [Section in keyof Content]: Content[Section] | null };
 export type Cta = HomeContent["hero"]["primary"];
-export type Photo = { src: string; alt: string };
+export type Photo = { src: string; alt: string; width?: number; height?: number };
 export type StoryStep = HomeContent["story"]["steps"][number];
 
 export type CoursePreview = {

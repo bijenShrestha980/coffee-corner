@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3105;
 
-/** Runs against the production build: `pnpm build && pnpm test:e2e`. */
+/** `pnpm test:e2e` builds the site with sample content and tests that build. */
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -15,6 +15,6 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  // Prepares a separate database, then serves the production build.
-  webServer: { command: `tsx --conditions=react-server tests/support/e2e-server.ts ${port}`, port, reuseExistingServer: false },
+  // Prepares a separate database, builds the site from it and serves it.
+  webServer: { command: `tsx --conditions=react-server tests/support/e2e-server.ts ${port}`, port, reuseExistingServer: false, timeout: 180_000 },
 });

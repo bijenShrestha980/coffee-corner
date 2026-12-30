@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-const line = z.string().trim().min(1).max(160);
-const paragraph = z.string().trim().min(1).max(600);
-
-/** Pages on this site, or secure addresses elsewhere. Rules out "javascript:" links. */
-const href = z.string().regex(/^(\/(?!\/)|https:\/\/)/, "Start with / for a page on this site, or https://");
-const cta = z.object({ label: z.string().trim().min(1).max(40), href });
-const photo = z.object({ src: href, alt: z.string().trim().max(300) });
-const point = z.object({ title: line, body: paragraph });
+import { cta, line, paragraph, photo, point } from "../content-parts";
 
 /** The editable content of each homepage section, as stored in page_sections. */
 export const homeSchemas = {
@@ -21,7 +14,4 @@ export const homeSchemas = {
   closing: z.object({ title: line, body: paragraph, primary: cta, secondary: cta }),
 };
 
-export type HomeSection = keyof typeof homeSchemas;
-export type HomeContent = { [S in HomeSection]: z.output<(typeof homeSchemas)[S]> };
-/** A hidden section is null. */
-export type VisibleHomeContent = { [S in HomeSection]: HomeContent[S] | null };
+export type HomeContent = { [S in keyof typeof homeSchemas]: z.output<(typeof homeSchemas)[S]> };

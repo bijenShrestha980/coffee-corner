@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value: contentSecurityPolicy({ mediaOrigin, development: process.env.NODE_ENV === "development", secure }),
+            value: contentSecurityPolicy({ mediaOrigin, turnstile: Boolean(process.env.TURNSTILE_SITE_KEY), development: process.env.NODE_ENV === "development", secure }),
           },
         ],
       },

@@ -45,7 +45,8 @@ export const courses = pgTable(
     coverId: photo(),
     /** Free text such as "4 weeks", because schools describe length in different ways. */
     duration: text(),
-    level: courseLevel().notNull().default("all_levels"),
+    /** Null when not decided. Pages leave empty details out. */
+    level: courseLevel(),
     curriculum: jsonb().$type<CurriculumModule[]>().notNull().default([]),
     outcomes: text().array().notNull().default([]),
     requirements: text().array().notNull().default([]),
